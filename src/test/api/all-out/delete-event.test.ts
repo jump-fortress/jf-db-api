@@ -25,7 +25,7 @@ describe("DELETE /all-out/events/:eventId", () => {
     await teardownApiTestSuiteAsync(entities);
   });
 
-  it("deletes event, its maps and participants", async () => {
+  it("deletes event, its maps, participants and leaderboard items", async () => {
     const event = await ctx.allOut.events.upsert({
       description: "description",
       stage1Start: new Date(`${tomorrow} 10:00`),
@@ -36,25 +36,45 @@ describe("DELETE /all-out/events/:eventId", () => {
       stage3End: new Date(`${tomorrow} 15:00`),
     });
     entities.push(event);
-    await ctx.allOut.stage1Maps.upsert({
+    const stage1Map = await ctx.allOut.stage1Maps.upsert({
       name: "stage 1 soldier map",
       division: testSoldierDivision,
       timeLimit: 10,
       event,
     });
-    await ctx.allOut.stage2Maps.upsert({
+    const stage2Map = await ctx.allOut.stage2Maps.upsert({
       name: "stage 2 soldier map",
       division: testSoldierDivision,
       event,
     });
-    await ctx.allOut.stage3Maps.upsert({
+    const stage3Map = await ctx.allOut.stage3Maps.upsert({
       name: "stage 3 soldier map",
       division: testSoldierDivision,
       event,
     });
-    await ctx.allOut.participants.upsert({
+    const participant = await ctx.allOut.participants.upsert({
       user: testUser1,
       event,
+    });
+    await ctx.allOut.stage1Leaderboard.upsert({
+      prSeconds: 101,
+      prTimestamp: new Date("2030-01-01 11:11"),
+      participant,
+      map: stage1Map,
+    });
+    await ctx.allOut.stage2Leaderboard.upsert({
+      prSeconds: 102,
+      prTimestamp: new Date("2030-01-01 12:11"),
+      lapCount: 1,
+      lastLapTimestamp: new Date("2030-01-01 12:10"),
+      participant,
+      map: stage2Map,
+    });
+    await ctx.allOut.stage3Leaderboard.upsert({
+      prSeconds: 103,
+      prTimestamp: new Date("2030-01-01 13:11"),
+      participant,
+      map: stage3Map,
     });
 
     const res = await loginAs(testHeadAdmin, request(event.id));
@@ -70,6 +90,18 @@ describe("DELETE /all-out/events/:eventId", () => {
     assert.isEmpty(deletedStage3Maps);
     const deletedParticipants = await ctx.allOut.participants.find({ event });
     assert.isEmpty(deletedParticipants);
+    const deletedStage1LeaderboardItems = await ctx.allOut.stage1Leaderboard.find({
+      map: stage1Map,
+    });
+    assert.isEmpty(deletedStage1LeaderboardItems);
+    const deletedStage2LeaderboardItems = await ctx.allOut.stage2Leaderboard.find({
+      map: stage2Map,
+    });
+    assert.isEmpty(deletedStage2LeaderboardItems);
+    const deletedStage3LeaderboardItems = await ctx.allOut.stage3Leaderboard.find({
+      map: stage3Map,
+    });
+    assert.isEmpty(deletedStage3LeaderboardItems);
   });
 
   it("returns event started in past error when trying to delete an event that started in the past", async () => {

@@ -4,8 +4,9 @@ import { afterAll, assert, beforeAll, describe, it } from "vitest";
 
 import { app } from "#/app";
 import { ctx } from "#/db-context";
-import { EventNotFoundError } from "#/errors";
+import { EventNotFoundError, EventStartedInPastError } from "#/errors";
 import { getAppError } from "#/middlewares/error-handler.middleware";
+import { yesterday } from "#/test/test-dates";
 
 import { testHeadAdmin, testUser1 } from "../test-entities";
 import { loginAs, setupApiTestSuiteAsync, teardownApiTestSuiteAsync } from "../util";
@@ -25,7 +26,7 @@ describe("DELETE /tournaments/events/:eventId", () => {
     await teardownApiTestSuiteAsync(entities);
   });
 
-  it("deletes event, its maps and participants", async () => {
+  it("deletes event, its maps, participants and prizes", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: "soldier",
       description: "event to delete",
@@ -49,6 +50,22 @@ describe("DELETE /tournaments/events/:eventId", () => {
     assert.isEmpty(deletedEventMaps);
     const deletedEventParticipants = await ctx.tournaments.participants.find({ event });
     assert.isEmpty(deletedEventParticipants);
+    const deletedEventPrizes = await ctx.tournaments.prizes.find({ event })
+    assert.isEmpty(deletedEventPrizes)
+  });
+
+  it("returns event started in past error when trying to delete an event that started in the past", async () => {
+    const event = await ctx.tournaments.events.upsert({
+      type: "soldier",
+      description: "past event",
+      start: new Date(`${yesterday} 10:00`),
+    });
+    entities.push(event);
+
+    const res = await loginAs(testHeadAdmin, request(event.id));
+
+    assert.equal(res.statusCode, 403);
+    assert.deepStrictEqual(res.body, getAppError(new EventStartedInPastError(event.id, event.start)));
   });
 
   it("returns event not found error when event doesn't exist", async () => {

@@ -7,9 +7,10 @@ import { ctx } from "#/db-context";
 import { UserTempusIdStatus } from "#/db-entities/User";
 import { headAdminRole, userRole } from "#/default-entities";
 import { getAppError } from "#/middlewares/error-handler.middleware";
+import { RoleNotFoundError } from "#/roles/roles.errors";
 import { CannotSetOwnRoleError, CannotSetRoleWithLevelError } from "#/users/users.errors";
 
-import { testHeadAdmin } from "../test-entities";
+import { testHeadAdmin, testUser1 } from "../test-entities";
 import { loginAs, setupApiTestSuiteAsync, teardownApiTestSuiteAsync } from "../util";
 
 function request(setUserRole?: object) {
@@ -50,6 +51,17 @@ describe("POST /users/set-role", () => {
     assert.equal(user.role.id, userRole.id);
   });
 
+  it("returns role not found error when role doesn't exist", async () => {
+    const setUserRole = {
+      userId: testUser1.id,
+      roleId: 200_000,
+    };
+    const res = await loginAs(testHeadAdmin, request(setUserRole));
+
+    assert.equal(res.statusCode, 404);
+    assert.deepStrictEqual(res.body, getAppError(new RoleNotFoundError(200_000)));
+  });
+
   it("returns cannot set own role error when admin tries to set their own role", async () => {
     const setUserRole = {
       userId: testHeadAdmin.id,
@@ -77,5 +89,16 @@ describe("POST /users/set-role", () => {
 
     assert.equal(res.status, 403);
     assert.deepStrictEqual(res.body, getAppError(new CannotSetRoleWithLevelError()));
+  });
+
+  it("returns role not found error when role doesn't exist", async () => {
+    const setUserRole = {
+      userId: testUser1.id,
+      roleId: 200_000,
+    };
+    const res = await loginAs(testHeadAdmin, request(setUserRole));
+
+    assert.equal(res.statusCode, 404);
+    assert.deepStrictEqual(res.body, getAppError(new RoleNotFoundError(200_000)));
   });
 });

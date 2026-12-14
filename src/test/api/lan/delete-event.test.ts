@@ -5,8 +5,9 @@ import { afterAll, assert, beforeAll, describe, it } from "vitest";
 import { app } from "#/app";
 import { ctx } from "#/db-context";
 import { LanMapType } from "#/db-entities/LanMap";
-import { EventNotFoundError } from "#/errors";
+import { EventNotFoundError, EventStartedInPastError } from "#/errors";
 import { getAppError } from "#/middlewares/error-handler.middleware";
+import { yesterday } from "#/test/test-dates";
 
 import { testHeadAdmin, testUser1 } from "../test-entities";
 import { loginAs, setupApiTestSuiteAsync, teardownApiTestSuiteAsync } from "../util";
@@ -56,6 +57,20 @@ describe("DELETE /lan/events/:eventId", () => {
     assert.isEmpty(deletedMaps);
     const deletedParticipants = await ctx.lan.maps.find({ event });
     assert.isEmpty(deletedParticipants);
+  });
+
+  it("returns event started in past error when trying to delete an event that started in the past", async () => {
+    const event = await ctx.lan.events.upsert({
+      name: "past lan event",
+      start: new Date(`${yesterday} 10:00`),
+      description: "description",
+    });
+    entities.push(event);
+
+    const res = await loginAs(testHeadAdmin, request(event.id));
+
+    assert.equal(res.status, 403);
+    assert.deepStrictEqual(res.body, getAppError(new EventStartedInPastError(event.id, event.start)));
   });
 
   it("returns event not found error when event doesn't exist", async () => {
