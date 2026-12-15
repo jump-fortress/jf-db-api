@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 
 import { envConfig } from "#/env-config";
+import { SteamAuthFailedError } from "#/errors";
 import { steamService } from "#/steam/steam.service";
 import { SteamUser } from "#/steam/steam.types";
 import { AppUser } from "#/types";
@@ -29,17 +30,17 @@ export const authService = {
   async verifyCallbackAsync(query: URLSearchParams): Promise<string> {
     const config = getConfig();
     if (query.get("openid.mode") !== "id_res") {
-      throw new Error("Steam login was cancelled or did not complete");
+      throw new SteamAuthFailedError("Steam login was cancelled or did not complete");
     }
 
     if (query.get("openid.return_to") !== config.returnUrl) {
-      throw new Error("Steam login return URL does not match the configured URL");
+      throw new SteamAuthFailedError("Steam login return URL does not match the configured URL");
     }
 
     const claimedId = query.get("openid.claimed_id") ?? "";
     const steamIdMatch = /^https:\/\/steamcommunity\.com\/openid\/id\/(\d{17})\/?$/.exec(claimedId);
     if (!steamIdMatch) {
-      throw new Error("Steam did not return a valid steam64Id");
+      throw new SteamAuthFailedError("Steam did not return a valid steam64Id");
     }
 
     const verificationParams = new URLSearchParams(query);
@@ -51,7 +52,7 @@ export const authService = {
     });
 
     if (!response.ok || !(await response.text()).includes("is_valid:true")) {
-      throw new Error("Steam could not verify the login response");
+      throw new SteamAuthFailedError("Steam could not verify the login response");
     }
 
     return steamIdMatch[1];
@@ -77,7 +78,7 @@ export const authService = {
 
 function getConfig() {
   return {
-    returnUrl: envConfig.API_URL + "/auth/callback",
+    returnUrl: envConfig.SITE_URL + "/auth/callback",
     jwtSecret: envConfig.JWT_SECRET,
     jwtExpiresIn: envConfig.JWT_EXPIRES_IN as NonNullable<jwt.SignOptions["expiresIn"]>,
   };
