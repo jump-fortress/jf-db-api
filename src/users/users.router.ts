@@ -12,6 +12,7 @@ import { TempusIdVerificationResult } from "#/tempus/tempus.types";
 
 import { SetUserDivisionsSchema, SetUserRoleSchema } from "./users.schemas";
 import { usersService } from "./users.service";
+import { UserTempusIdStatus } from "#/db-entities/User";
 
 export const usersRouter = express.Router();
 
@@ -47,11 +48,15 @@ usersRouter.post("/set-tempus-id", loggedIn, bodySchema(TempusIdSchema), async (
   const user = req.user!;
   const { tempusId } = TempusIdSchema.parse(req.body);
   try {
+    if (!user.tempusId) {
+      sse.send("Result", { status: UserTempusIdStatus.VERIFYING, tempusId })
+    }
+
     const status = await usersService.verifyAndSetTempusIdAsync(user, tempusId);
     const result: TempusIdVerificationResult = { status, tempusId };
     sse.send("Result", result);
   } catch (err) {
-    console.log(err);
+    console.log(err)
     if (err instanceof AppError) {
       sse.send("Error", getAppError(err as AppError));
     } else {

@@ -14,6 +14,7 @@ import { testUser1 } from "../test-entities";
 import {
   createServerAsync,
   getSingleSseResponseAsync,
+  getSSeResponsesAsync,
   setupApiTestSuiteAsync,
   teardownApiTestSuiteAsync,
 } from "../util";
@@ -41,7 +42,8 @@ describe("POST /users/set-tempus-id", () => {
     });
     entities.push(user);
 
-    const res = await getSingleSseResponseAsync("http://localhost:4000/users/set-tempus-id", {
+    const res = await getSSeResponsesAsync("http://localhost:4000/users/set-tempus-id", {
+      responseCount: 2,
       method: "POST",
       body: { tempusId },
       headers: {
@@ -50,7 +52,11 @@ describe("POST /users/set-tempus-id", () => {
       },
     });
 
-    assert.deepStrictEqual(res, {
+    assert.deepStrictEqual(res[0], {
+      status: UserTempusIdStatus.VERIFYING,
+      tempusId,
+    });
+    assert.deepStrictEqual(res[1], {
       status: UserTempusIdStatus.VERIFIED,
       tempusId,
     });
@@ -67,7 +73,8 @@ describe("POST /users/set-tempus-id", () => {
     });
     entities.push(user);
 
-    const res = await getSingleSseResponseAsync("http://localhost:4000/users/set-tempus-id", {
+    const res = await getSSeResponsesAsync("http://localhost:4000/users/set-tempus-id", {
+      responseCount: 2,
       method: "POST",
       body: { tempusId },
       headers: {
@@ -76,7 +83,7 @@ describe("POST /users/set-tempus-id", () => {
       },
     });
 
-    assert.deepStrictEqual(res, {
+    assert.deepStrictEqual(res[1], {
       status: UserTempusIdStatus.FAILED,
       tempusId,
     });
