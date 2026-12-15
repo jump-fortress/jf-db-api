@@ -5,7 +5,7 @@ const EnvConfigSchema = z.object({
   PORT: z.coerce.number(),
   DB_URL: z.string(),
   DB_USER: z.string(),
-  API_URL: z.string(),
+  SITE_URL: z.string(),
   JWT_SECRET: z.string(),
   JWT_EXPIRES_IN: z.string(),
   STEAM_API_KEY: z.string(),
