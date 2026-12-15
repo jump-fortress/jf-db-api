@@ -180,3 +180,11 @@ export class AlreadyRegisteredError extends ConflictError {
     this.name = "AlreadyRegisteredError";
   }
 }
+
+export class SteamAuthFailedError extends AppError {
+  constructor(message: string) {
+    super(400);
+    this.message = message;
+    this.name = "SteamAuthFailedError";
+  }
+}
