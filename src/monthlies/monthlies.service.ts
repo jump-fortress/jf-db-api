@@ -237,20 +237,19 @@ export const monthliesService = {
     } else if (result.status === "accepted") {
       await checkTempusServerExistsAsync(submission.details!.tempusServerId);
       updateCache = true;
-      const leaderboardItem = await monthliesRepository.setLeaderboardItemAsync({
-        verified: false,
-        map,
-        participant,
-        prSeconds: submission.details!.timeSeconds!,
-        prTimestamp: now,
-      });
-
-      await monthliesRepository.setLeaderboardSubmission({
-        submissionTimestamp: now,
-        tempusServerId: submission.details!.tempusServerId,
-        leaderboardItem,
-        event,
-      });
+      await monthliesRepository.setUnverifiedLeaderboardItemAsync(
+        {
+          map,
+          participant,
+          prSeconds: submission.details!.timeSeconds!,
+          prTimestamp: now,
+        },
+        {
+          submissionTimestamp: now,
+          tempusServerId: submission.details!.tempusServerId,
+          event,
+        },
+      );
 
       processLeaderboardSubmissions(event);
     }

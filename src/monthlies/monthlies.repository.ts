@@ -178,6 +178,25 @@ export const monthliesRepository = {
     await ctx.saveAsync();
   },
 
+  async setUnverifiedLeaderboardItemAsync(
+    item: {
+      map: MonthlyMap;
+      participant: MonthlyParticipant;
+      prSeconds: number;
+      prTimestamp: Date;
+    },
+    submission: {
+      submissionTimestamp: Date;
+      tempusServerId: number;
+      event: MonthlyEvent;
+    },
+  ) {
+    await ctx.em.transactional(async () => {
+      const leaderboardItem = await this.setLeaderboardItemAsync({ ...item, verified: false });
+      await this.setLeaderboardSubmission({ ...submission, leaderboardItem });
+    });
+  },
+
   async verifyLeaderboardItemsAsync(
     items: {
       leaderboardItem: MonthlyLeaderboardItem;
