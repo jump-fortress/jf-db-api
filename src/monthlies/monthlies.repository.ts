@@ -191,9 +191,31 @@ export const monthliesRepository = {
       event: MonthlyEvent;
     },
   ) {
-    await ctx.em.transactional(async () => {
-      const leaderboardItem = await this.setLeaderboardItemAsync({ ...item, verified: false });
-      await this.setLeaderboardSubmission({ ...submission, leaderboardItem });
+    // Use the transaction's `em`, not `ctx.em`: ctx.em does not resolve to the transaction fork.
+    await ctx.em.transactional(async (em) => {
+      const itemData = { ...item, verified: false };
+      let leaderboardItem = await em.findOne(MonthlyLeaderboardItem, {
+        map: item.map,
+        participant: item.participant,
+      });
+
+      if (leaderboardItem) {
+        wrap(leaderboardItem).assign(itemData);
+      } else {
+        leaderboardItem = em.create(MonthlyLeaderboardItem, itemData);
+      }
+
+      const submissionData = { ...submission, leaderboardItem };
+      const originalSubmission = await em.findOne(MonthlyLeaderboardSubmission, {
+        event: submission.event,
+        leaderboardItem,
+      });
+
+      if (originalSubmission) {
+        wrap(originalSubmission).assign(submissionData);
+      } else {
+        em.create(MonthlyLeaderboardSubmission, submissionData);
+      }
     });
   },
 
