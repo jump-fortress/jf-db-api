@@ -86,6 +86,7 @@ export function createRateLimitedApi({
             nextDelay = defaultTimeout;
           }
         } catch (error) {
+          retire(item, queue);
           item.reject(badGatewayError);
         }
 
