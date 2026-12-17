@@ -94,3 +94,13 @@ export function getUserDivisionDtos(user: {
     demomanDivision,
   };
 }
+
+export function sleep(ms: number) {
+  return new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+export function clampNum(num: number, min: number, max: number) {
+  return Math.min(Math.max(min, num), max);
+}
