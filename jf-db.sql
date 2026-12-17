@@ -259,7 +259,7 @@ ALTER TABLE all_out_stage_3_map ADD INDEX idx_all_out_stage_3_map (event_id);
 CREATE TABLE all_out_stage_1_leaderboard (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   pr_timestamp DATETIME NOT NULL,
-  pr_seconds FLOAT(2) UNSIGNED NOT NULL,
+  pr_seconds DOUBLE UNSIGNED NOT NULL,
   participant_id INT UNSIGNED NOT NULL,
   map_id INT UNSIGNED NOT NULL,
   CONSTRAINT fk_all_out_stage_1_leaderboard_participant_id
@@ -279,7 +279,7 @@ ALTER TABLE all_out_stage_1_leaderboard ADD INDEX idx_all_out_stage_1_leaderboar
 CREATE TABLE all_out_stage_2_leaderboard (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   pr_timestamp DATETIME NOT NULL,
-  pr_seconds FLOAT(2) UNSIGNED NOT NULL,
+  pr_seconds DOUBLE UNSIGNED NOT NULL,
   lap_count INT UNSIGNED NOT NULL,
   last_lap_timestamp DATETIME NOT NULL,
   participant_id INT UNSIGNED NOT NULL,
@@ -301,7 +301,7 @@ ALTER TABLE all_out_stage_2_leaderboard ADD INDEX idx_all_out_stage_2_leaderboar
 CREATE TABLE all_out_stage_3_leaderboard (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   pr_timestamp DATETIME NOT NULL,
-  pr_seconds FLOAT(2) UNSIGNED NOT NULL,
+  pr_seconds DOUBLE UNSIGNED NOT NULL,
   participant_id INT UNSIGNED NOT NULL,
   map_id INT UNSIGNED NOT NULL,
   CONSTRAINT fk_all_out_stage_3_leaderboard_participant_id
@@ -374,7 +374,7 @@ ALTER TABLE monthly_map ADD INDEX idx_monthly_map (event_id);
 CREATE TABLE monthly_leaderboard (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   pr_timestamp DATETIME NOT NULL,
-  pr_seconds FLOAT(2) UNSIGNED NOT NULL,
+  pr_seconds DOUBLE UNSIGNED NOT NULL,
   verified BOOLEAN NOT NULL,
   participant_id INT UNSIGNED NOT NULL,
   map_id INT UNSIGNED NOT NULL,

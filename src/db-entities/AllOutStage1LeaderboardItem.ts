@@ -23,7 +23,7 @@ export const AllOutStage1LeaderboardItemSchema = defineEntity({
   properties: {
     id: p.integer().primary(),
     prTimestamp: p.datetime(),
-    prSeconds: p.float().columnType("float unsigned").unsigned(),
+    prSeconds: p.float().columnType("double unsigned").unsigned(),
     participant: () =>
       p
         .manyToOne(AllOutParticipant)
