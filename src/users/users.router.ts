@@ -13,6 +13,8 @@ import { TempusIdVerificationResult } from "#/tempus/tempus.types";
 import { SetUserDivisionsSchema, SetUserRoleSchema } from "./users.schemas";
 import { usersService } from "./users.service";
 import { UserTempusIdStatus } from "#/db-entities/User";
+import { steamService } from "#/steam/steam.service";
+import { getAppUser } from "#/util";
 
 export const usersRouter = express.Router();
 
@@ -20,6 +22,12 @@ usersRouter.get("/", querySchema(UserQuerySchema), async (req, res) => {
   const { query } = UserQuerySchema.parse(req.query);
   res.status(200).json(await usersService.queryUsersAsync(query));
 });
+
+usersRouter.get("/me", loggedIn, async (req, res) => {
+  const user = req.user!
+  const steamUser = await steamService.getUserAsync(user.steam64Id)
+  return res.status(200).json({ user: getAppUser(user, steamUser) })
+})
 
 usersRouter.post(
   "/set-role",
