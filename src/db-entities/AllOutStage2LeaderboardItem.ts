@@ -25,7 +25,7 @@ export const AllOutStage2LeaderboardItemSchema = defineEntity({
   properties: {
     id: p.integer().primary(),
     prTimestamp: p.datetime(),
-    prSeconds: p.float().columnType("double unsigned").unsigned(),
+    prSeconds: p.float().columnType("float unsigned").unsigned(),
     lapCount: p.integer().unsigned(),
     lastLapTimestamp: p.datetime(),
     participant: () =>

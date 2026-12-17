@@ -21,7 +21,7 @@ export const MonthlyLeaderboardItemSchema = defineEntity({
   properties: {
     id: p.integer().primary(),
     prTimestamp: p.datetime(),
-    prSeconds: p.float().columnType("double unsigned").unsigned(),
+    prSeconds: p.float().columnType("float unsigned").unsigned(),
     verified: p.boolean(),
     participant: () =>
       p
