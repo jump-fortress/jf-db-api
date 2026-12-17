@@ -2,6 +2,7 @@ import { Loaded } from "@mikro-orm/core";
 import crypto from "node:crypto";
 import { Worker } from "node:worker_threads";
 
+import { ctx } from "#/db-context";
 import { Division } from "#/db-entities/Division";
 import { MonthlyEvent } from "#/db-entities/MonthlyEvent";
 import { MonthlyPrize } from "#/db-entities/MonthlyPrize";
@@ -524,73 +525,73 @@ function processLeaderboardSubmissions(event: MonthlyEvent) {
   }
 
   verificationTimer = setInterval(
-    async () => {
-      const submissions = await getAllLeaderboardSubmissionsAsync();
-      if (
-        submissions.length === 0 &&
-        getMinutesAfterEventEnded(event) > envConfig.MONTHLY_SUBMISSION_EXTRA_MINUTES
-      ) {
-        verificationWorker.postMessage({ type: "cleanup" });
-        clearInterval(verificationTimer);
-        return;
-      }
+    () =>
+      ctx.runInNewContextAsync(async () => {
+        const submissions = await getAllLeaderboardSubmissionsAsync();
+        if (
+          submissions.length === 0 &&
+          getMinutesAfterEventEnded(event) > envConfig.MONTHLY_SUBMISSION_EXTRA_MINUTES
+        ) {
+          verificationWorker.postMessage({ type: "cleanup" });
+          clearInterval(verificationTimer);
+          return;
+        }
 
-      if (submissions.length > 0) {
-        verificationWorker.postMessage({
-          type: "submissions",
-          submissions,
-        });
-      }
-    },
+        if (submissions.length > 0) {
+          verificationWorker.postMessage({
+            type: "submissions",
+            submissions,
+          });
+        }
+      }),
     envConfig.MONTHLY_VERIFICATION_LOOP_MINUTES * 1000 * 60,
   );
 }
 
-verificationWorker.on(
-  "message",
-  async ({
-    verifiedSubmissions,
-    rejectedSubmissions,
-  }: MonthlyLeaderboardVerificationWorkerResult) => {
-    if (verifiedSubmissions.length === 0 && rejectedSubmissions.length === 0) {
-      return;
-    }
-
-    const prTimestamps = new Map<number, Date>(
-      verifiedSubmissions.map((v) => [v.leaderboardItemId, v.prTimestamp!]),
-    );
-
-    const verifiedItems = await monthliesRepository.getLeaderboardItemsAsync(
-      verifiedSubmissions.map((v) => v.leaderboardItemId),
-    );
-
-    const rejectedItems = await monthliesRepository.getLeaderboardItemsAsync(
-      rejectedSubmissions.map((r) => r.leaderboardItemId),
-    );
-
-    const submissions = await monthliesRepository.getLeaderboardSubmissionsByIdsAsync([
-      ...verifiedSubmissions.map((v) => v.id),
-      ...rejectedSubmissions.map((r) => r.id),
-    ]);
-
-    await Promise.all([
-      monthliesRepository.deleteLeaderboardItemsAsync(rejectedItems),
-      monthliesRepository.deleteLeaderboardSubmissionsAsync(submissions),
-      monthliesRepository.verifyLeaderboardItemsAsync(
-        verifiedItems.map((i) => ({
-          leaderboardItem: i,
-          prTimestamp: prTimestamps.get(i.id)!,
-        })),
-      ),
-    ]);
-
-    const mapIds = Array.from(
-      new Set([
-        ...verifiedSubmissions.map((v) => v.mapId),
-        ...rejectedSubmissions.map((r) => r.mapId),
-      ]),
-    );
-
-    updateLeaderboardCacheAsync(...mapIds);
-  },
+verificationWorker.on("message", (result: MonthlyLeaderboardVerificationWorkerResult) =>
+  ctx.runInNewContextAsync(() => resolveLeaderboardSubmissionsAsync(result)),
 );
+
+async function resolveLeaderboardSubmissionsAsync({
+  verifiedSubmissions,
+  rejectedSubmissions,
+}: MonthlyLeaderboardVerificationWorkerResult) {
+  if (verifiedSubmissions.length === 0 && rejectedSubmissions.length === 0) {
+    return;
+  }
+
+  const prTimestamps = new Map<number, Date>(
+    verifiedSubmissions.map((v) => [v.leaderboardItemId, v.prTimestamp!]),
+  );
+
+  const verifiedItems = await monthliesRepository.getLeaderboardItemsAsync(
+    verifiedSubmissions.map((v) => v.leaderboardItemId),
+  );
+
+  const rejectedItems = await monthliesRepository.getLeaderboardItemsAsync(
+    rejectedSubmissions.map((r) => r.leaderboardItemId),
+  );
+
+  const submissions = await monthliesRepository.getLeaderboardSubmissionsByIdsAsync([
+    ...verifiedSubmissions.map((v) => v.id),
+    ...rejectedSubmissions.map((r) => r.id),
+  ]);
+
+  await monthliesRepository.resolveLeaderboardSubmissionsAsync({
+    submissions,
+    rejectedItems,
+    verifiedItems: verifiedItems.map((i) => ({
+      leaderboardItem: i,
+      prTimestamp: prTimestamps.get(i.id)!,
+    })),
+  });
+
+  const mapIds = Array.from(
+    new Set([
+      ...verifiedSubmissions.map((v) => v.mapId),
+      ...rejectedSubmissions.map((r) => r.mapId),
+    ]),
+  );
+
+  updateLeaderboardCacheAsync(...mapIds);
+}
