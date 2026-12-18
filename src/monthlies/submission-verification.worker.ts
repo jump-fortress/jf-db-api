@@ -113,7 +113,10 @@ async function processMapSubmissionsAsync(
   mapSubmissions.forEach((s) => {
     const runsByUser = runsBySteam64Id.get(s.steam64Id);
     const submittedRun = runsByUser?.find(
-      (r) => r.type === s.event.type && r.timestamp < s.event.end && r.seconds === s.seconds,
+      (r) =>
+        r.type === s.event.type &&
+        r.timestamp < s.event.end &&
+        toMilliseconds(r.seconds) === toMilliseconds(s.seconds),
     );
 
     if (submittedRun) {
@@ -127,6 +130,11 @@ async function processMapSubmissionsAsync(
       rejectedSubmissions.push(s);
     }
   });
+}
+
+// Times are floating point (e.g. 60 + 8.04 = 68.03999999999999), so compare whole milliseconds.
+function toMilliseconds(seconds: number) {
+  return Math.round(seconds * 1000);
 }
 
 async function getMapDemoDetailsAsync(
