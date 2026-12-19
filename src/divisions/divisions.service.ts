@@ -1,12 +1,16 @@
 import { ValidationError } from "#/errors";
 import { steamService } from "#/steam/steam.service";
+import { SteamUserWithId, UserCount } from "#/types";
 
-import { DivisionsHaveUsersError, UnassignedDivisionsDeletedError } from "./divisions.errors";
+import {
+  DivisionNotFoundError,
+  DivisionsHaveUsersError,
+  UnassignedDivisionsDeletedError,
+} from "./divisions.errors";
 import { divisionsRepository } from "./divisions.repository";
 import {
   DivisionsListDto,
   DivisionValidator,
-  ClassDivisionUsersDto,
   CreateDivisionsListDto,
   CreateDivisionDto,
 } from "./divisions.types";
@@ -22,32 +26,24 @@ export const divisionsService = {
     };
   },
 
-  async getAllDivisionUsersAsync(): Promise<ClassDivisionUsersDto> {
-    const divisions = await divisionsRepository.getAllDivisionsWithUsersAsync();
-    const groups = Object.groupBy(divisions, (d) => d.type);
-    const [soldier, demoman] = [groups.soldier, groups.demoman].map(
-      async (d) =>
-        await Promise.all(
-          d!.map(async ({ id, name, color, userCollection }) => {
-            const users = await steamService.getUsersAsync(
-              userCollection.$.map((u) => u.steam64Id),
-            );
-            return {
-              users: Array.from(users.values()),
-              division: {
-                id,
-                name,
-                color,
-              },
-            };
-          }),
-        ),
+  async getAllDivisionUserCountsAsync(): Promise<UserCount[]> {
+    const divisions = await divisionsRepository.getAllDivisionsAsync();
+    return await Promise.all(
+      divisions.map(async ({ id, userCollection }) => ({
+        id,
+        userCount: await userCollection.loadCount(),
+      })),
     );
+  },
 
-    return {
-      soldier: await soldier,
-      demoman: await demoman,
-    };
+  async getDivisionUsersByIdAsync(divisionId: number): Promise<SteamUserWithId[]> {
+    const division = await getDivisionByIdAsync(divisionId);
+    const users = await division.userCollection.load();
+    const steamUsers = await steamService.getUsersAsync(users.map((u) => u.steam64Id));
+    return users.map(({ id, steam64Id }) => ({
+      id,
+      ...steamUsers.get(steam64Id)!,
+    }));
   },
 
   async setDivisionsAsync(divisions: CreateDivisionsListDto) {
@@ -57,6 +53,15 @@ export const divisionsService = {
     await divisionsRepository.setDivisionsAsync(divisions);
   },
 };
+
+async function getDivisionByIdAsync(divisionId: number) {
+  const division = await divisionsRepository.getDivisionByIdAsync(divisionId);
+  if (!division) {
+    throw new DivisionNotFoundError(divisionId);
+  }
+
+  return division;
+}
 
 async function checkDeletedDivisionsHaveNoUsersAsync(divisions: CreateDivisionsListDto) {
   const divisionsMap = new Map<string, CreateDivisionDto>([

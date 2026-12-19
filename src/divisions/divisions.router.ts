@@ -1,6 +1,7 @@
 import express from "express";
 
 import { bodySchema } from "#/middlewares/body-schema.middleware";
+import { id } from "#/middlewares/id.middleware";
 import { loggedIn } from "#/middlewares/logged-in.middleware";
 import { userCan } from "#/middlewares/user-can.middleware";
 
@@ -13,8 +14,12 @@ divisionsRouter.get("/", async (_, res) => {
   res.status(200).json(await divisionsService.getAllDivisionsAsync());
 });
 
-divisionsRouter.get("/users", async (_, res) => {
-  res.status(200).json(await divisionsService.getAllDivisionUsersAsync());
+divisionsRouter.get("/user-counts", async (_, res) => {
+  res.status(200).json(await divisionsService.getAllDivisionUserCountsAsync());
+});
+
+divisionsRouter.get("/:divisionId/users", id("divisionId"), async (req, res) => {
+  res.status(200).json(await divisionsService.getDivisionUsersByIdAsync(req.ids.divisionId));
 });
 
 divisionsRouter.post(
