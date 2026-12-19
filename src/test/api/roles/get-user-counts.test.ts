@@ -3,7 +3,6 @@ import { afterAll, assert, beforeAll, describe, it } from "vitest";
 
 import { app } from "#/app";
 import { headAdminRole, userRole } from "#/default-entities";
-import { RoleUserCount } from "#/roles/roles.types";
 
 import { setupApiTestSuiteAsync, teardownApiTestSuiteAsync } from "../util";
 

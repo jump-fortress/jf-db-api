@@ -1,4 +1,4 @@
-import "dotenv/config"
+import "dotenv/config";
 import { BaseEntity } from "@mikro-orm/core";
 import { Server } from "http";
 import { afterAll, assert, beforeAll, describe, it } from "vitest";

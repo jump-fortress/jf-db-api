@@ -25,11 +25,8 @@ export function convertToSteam64Id(steamId: string) {
   let PatternSteam3ID = /^\[([Ug]):([0-9]):([0-9]+)\]$/; // [U:1:40571167] [letter:number:longer_number]
   let PatternSteamID32 = /^STEAM_([0-9]):([0-9]):([0-9]+)$/; // STEAM_0:1:20285583 //find a string starting with STEAM_number:number:longer_number
 
-  let S3ID_1;
-  let S3ID_2;
   let S3ID_3 = 0;
 
-  let SID32_1;
   let SID32_2;
   let SID32_3;
 
@@ -38,15 +35,12 @@ export function convertToSteam64Id(steamId: string) {
   if (PatternSteam3ID.test(steamId)) {
     // [U:1:40571167]
     let Steam3ID = PatternSteam3ID.exec(steamId)!;
-    S3ID_1 = Steam3ID[1];
-    S3ID_2 = Number(Steam3ID[2]);
     S3ID_3 = Number(Steam3ID[3]);
     SID64_2 = S3ID_3 + SID64_S;
     isSteamID = true;
   } else if (PatternSteamID32.test(steamId)) {
     // STEAM_0:1:20285583
     let SteamID32 = PatternSteamID32.exec(steamId);
-    SID32_1 = Number(SteamID32![1]);
     SID32_2 = Number(SteamID32![2]);
     SID32_3 = Number(SteamID32![3]);
     S3ID_3 = SID32_3 * 2 + SID32_2;

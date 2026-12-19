@@ -50,8 +50,8 @@ describe("DELETE /tournaments/events/:eventId", () => {
     assert.isEmpty(deletedEventMaps);
     const deletedEventParticipants = await ctx.tournaments.participants.find({ event });
     assert.isEmpty(deletedEventParticipants);
-    const deletedEventPrizes = await ctx.tournaments.prizes.find({ event })
-    assert.isEmpty(deletedEventPrizes)
+    const deletedEventPrizes = await ctx.tournaments.prizes.find({ event });
+    assert.isEmpty(deletedEventPrizes);
   });
 
   it("returns event started in past error when trying to delete an event that started in the past", async () => {
@@ -65,7 +65,10 @@ describe("DELETE /tournaments/events/:eventId", () => {
     const res = await loginAs(testHeadAdmin, request(event.id));
 
     assert.equal(res.statusCode, 403);
-    assert.deepStrictEqual(res.body, getAppError(new EventStartedInPastError(event.id, event.start)));
+    assert.deepStrictEqual(
+      res.body,
+      getAppError(new EventStartedInPastError(event.id, event.start)),
+    );
   });
 
   it("returns event not found error when event doesn't exist", async () => {
