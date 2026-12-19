@@ -36,6 +36,10 @@ app.get("/openapi.json", (_, res) => {
   res.status(200).json(openApiDocument);
 });
 
+app.get("/heartbeat", (_, res) => {
+  res.status(204).send();
+});
+
 app.use((_, __, next) => {
   RequestContext.create(ctx.orm.em, next);
 });
