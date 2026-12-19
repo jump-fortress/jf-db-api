@@ -71,10 +71,10 @@ export function getSSeResponsesAsync(
   },
 ) {
   const ac = new AbortController();
-  return new Promise<any[]>(async (res) => {
+  return new Promise<any[]>((res) => {
     let i = 0;
     const responses: any[] = [];
-    await fetchEventSource(url, {
+    fetchEventSource(url, {
       signal: ac.signal,
       method: method ?? "GET",
       headers: headers ?? {},

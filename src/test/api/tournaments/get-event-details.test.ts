@@ -58,13 +58,13 @@ describe("GET /tournaments/events/:eventId", () => {
       prizes: [
         {
           amount: testTournamentPrize1.amount,
-          unit: testTournamentPrize1.unit
+          unit: testTournamentPrize1.unit,
         },
         {
           amount: testTournamentPrize2.amount,
-          unit: testTournamentPrize2.unit
-        }
-      ]
+          unit: testTournamentPrize2.unit,
+        },
+      ],
     });
     assert.hasAnyKeys(res.body.participants[0], ["name", "avatar"]);
   });

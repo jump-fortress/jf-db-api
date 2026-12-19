@@ -70,7 +70,10 @@ describe("DELETE /lan/events/:eventId", () => {
     const res = await loginAs(testHeadAdmin, request(event.id));
 
     assert.equal(res.status, 403);
-    assert.deepStrictEqual(res.body, getAppError(new EventStartedInPastError(event.id, event.start)));
+    assert.deepStrictEqual(
+      res.body,
+      getAppError(new EventStartedInPastError(event.id, event.start)),
+    );
   });
 
   it("returns event not found error when event doesn't exist", async () => {

@@ -4,6 +4,7 @@ import { afterAll, assert, beforeAll, describe, it } from "vitest";
 
 import { app } from "#/app";
 import { ctx } from "#/db-context";
+import { TournamentPrizeUnit } from "#/db-entities/TournamentPrize";
 import { EventNotFoundError } from "#/errors";
 import { getAppError } from "#/middlewares/error-handler.middleware";
 import { tomorrow, yesterday } from "#/test/test-dates";
@@ -16,7 +17,6 @@ import { tournamentUpdatedDateValidator } from "#/tournaments/validators/tournam
 import { testHeadAdmin, testUser1, testUser2 } from "../test-entities";
 import { loginAs, setupApiTestSuiteAsync, teardownApiTestSuiteAsync } from "../util";
 import { testTournamentEvent } from "./tournament-test-entities";
-import { TournamentPrizeUnit } from "#/db-entities/TournamentPrize";
 
 function request(eventId: number, event?: object) {
   const req = supertest(app).put(`/tournaments/events/${eventId}`);
@@ -61,8 +61,8 @@ describe("PUT /tournaments/events/:eventId", () => {
       placement: 1,
       amount: 3,
       unit: TournamentPrizeUnit.KEY,
-      event: originalEvent
-    })
+      event: originalEvent,
+    });
 
     const event = {
       type: "demoman",
@@ -79,10 +79,12 @@ describe("PUT /tournaments/events/:eventId", () => {
           alias: "participant to create",
         },
       ],
-      prizes: [{
-        amount: 5,
-        unit: TournamentPrizeUnit.KEY
-      }],
+      prizes: [
+        {
+          amount: 5,
+          unit: TournamentPrizeUnit.KEY,
+        },
+      ],
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -114,13 +116,13 @@ describe("PUT /tournaments/events/:eventId", () => {
         },
       ],
     );
-    const updatedPrizes = await ctx.tournaments.prizes.find({ event: originalEvent })
-    assert.lengthOf(updatedPrizes, 1)
+    const updatedPrizes = await ctx.tournaments.prizes.find({ event: originalEvent });
+    assert.lengthOf(updatedPrizes, 1);
     assert.containSubset(updatedPrizes[0].serialize(), {
       placement: 1,
       amount: event.prizes[0].amount,
-      unit: event.prizes[0].unit
-    })
+      unit: event.prizes[0].unit,
+    });
   });
 
   it("returns bad request when body is incorrect", async () => {
@@ -142,7 +144,7 @@ describe("PUT /tournaments/events/:eventId", () => {
       start: new Date(`${yesterday} 10:00`),
       maps: [],
       participants: [],
-      prizes: []
+      prizes: [],
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -167,7 +169,7 @@ describe("PUT /tournaments/events/:eventId", () => {
       start: new Date(`${tomorrow} 10:00`),
       maps: ["duplicate map", "duplicate map"],
       participants: [],
-      prizes: []
+      prizes: [],
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -192,7 +194,7 @@ describe("PUT /tournaments/events/:eventId", () => {
       start: new Date(`${tomorrow} 10:00`),
       maps: [],
       participants: [{ userId: testUser1.id }, { userId: testUser1.id }],
-      prizes: []
+      prizes: [],
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -220,7 +222,7 @@ describe("PUT /tournaments/events/:eventId", () => {
         { userId: testUser1.id, alias: "duplicate alias" },
         { userId: testUser2.id, alias: "duplicate alias" },
       ],
-      prizes: []
+      prizes: [],
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -248,7 +250,7 @@ describe("PUT /tournaments/events/:eventId", () => {
         { userId: testUser2.id },
         { userId: testHeadAdmin.id },
       ],
-      prizes: []
+      prizes: [],
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -267,7 +269,7 @@ describe("PUT /tournaments/events/:eventId", () => {
       start: new Date(`${tomorrow} 10:00`),
       maps: [],
       participants: [],
-      prizes: []
+      prizes: [],
     };
 
     const res = await loginAs(testHeadAdmin, request(200_000, event));

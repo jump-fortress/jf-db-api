@@ -213,7 +213,7 @@ describe("monthlies service communication with verification worker", async () =>
     };
 
     let leaderboardResolve = (_: unknown) => {};
-    const leaderboardPromise = new Promise(async (res) => {
+    const leaderboardPromise = new Promise((res) => {
       leaderboardResolve = res;
     });
     let itemsCount = 0;
