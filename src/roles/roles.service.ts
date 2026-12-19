@@ -1,27 +1,52 @@
 import { ClaimsNotFoundError } from "#/claims/claims.errors";
 import { claimsRepository } from "#/claims/claims.repository";
 import { ValidationError } from "#/errors";
+import { steamService } from "#/steam/steam.service";
+import { SteamUserWithId } from "#/types";
 
 import {
   DefaultRolesDeletedError,
   DefaultRolesModifiedError,
+  RoleNotFoundError,
   RolesHaveUsersError,
 } from "./roles.errors";
 import { rolesRepository } from "./roles.repository";
-import { CreateRoleDto, RoleDto, RoleValidator } from "./roles.types";
+import { CreateRoleDto, RoleDto, RoleUserCount, RoleValidator } from "./roles.types";
 import { roleUniqueClaimValidator } from "./validators/role-unique-claim.validator";
 import { roleUniqueNameValidator } from "./validators/role-unique-name.validator";
 
 export const rolesService = {
   async getAllRolesAsync(): Promise<RoleDto[]> {
     const roles = await rolesRepository.getAllRolesAsync();
+    const defaultRoles = await rolesRepository.getDefaultRolesAsync();
     return roles.map(({ id, name, claimCollection }) => ({
       id,
+      isDefault: defaultRoles.some((r) => r.id === id),
       name,
       claims: claimCollection.$.map(({ id, name }) => ({
         id,
         name,
       })),
+    }));
+  },
+
+  async getAllRoleUserCounts(): Promise<RoleUserCount[]> {
+    const roles = await rolesRepository.getAllRolesAsync();
+    return await Promise.all(
+      roles.map(async ({ id, userCollection }) => ({
+        roleId: id,
+        userCount: await userCollection.loadCount(),
+      })),
+    );
+  },
+
+  async getRoleUsersByIdAsync(roleId: number): Promise<SteamUserWithId[]> {
+    const role = await getRoleByIdAsync(roleId);
+    const users = await role.userCollection.load();
+    const steamUsers = await steamService.getUsersAsync(users.map((u) => u.steam64Id));
+    return users.map(({ id, steam64Id }) => ({
+      id,
+      ...steamUsers.get(steam64Id)!,
     }));
   },
 
@@ -34,6 +59,15 @@ export const rolesService = {
     return this.getAllRolesAsync();
   },
 };
+
+async function getRoleByIdAsync(roleId: number) {
+  const role = await rolesRepository.getRoleByIdAsync(roleId);
+  if (!role) {
+    throw new RoleNotFoundError(roleId);
+  }
+
+  return role;
+}
 
 async function checkClaimsExistAsync(roles: CreateRoleDto[]) {
   const claimIds = roles.map((r) => r.claimIds).flat();

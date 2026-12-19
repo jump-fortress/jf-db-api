@@ -7,8 +7,15 @@ import { CreateRoleSchema } from "./roles.schemas";
 export type CreateRoleDto = z.infer<typeof CreateRoleSchema>;
 
 export type RoleDto = {
+  id: number;
+  isDefault: boolean;
   name: string;
   claims: ClaimDto[];
+};
+
+export type RoleUserCount = {
+  roleId: number;
+  userCount: number;
 };
 
 export type RoleValidator<T> = {

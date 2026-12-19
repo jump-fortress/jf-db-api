@@ -19,6 +19,10 @@ export type PrDto = {
   timestamp: Date;
 };
 
+export type SteamUserWithId = SteamUser & {
+  id: number;
+};
+
 export type AppUser = SteamUser & {
   id: number;
   role: string;
