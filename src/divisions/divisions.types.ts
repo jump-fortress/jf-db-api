@@ -2,11 +2,20 @@ import z from "zod";
 
 import { SteamUser } from "#/steam/steam.types";
 
-import { DivisionSchema, DivisionsListSchema } from "./divisions.schemas";
+import { CreateDivisionSchema, CreateDivisionsListSchema } from "./divisions.schemas";
 
-export type DivisionDto = z.infer<typeof DivisionSchema>;
+export type CreateDivisionDto = z.infer<typeof CreateDivisionSchema>;
 
-export type DivisionsListDto = z.infer<typeof DivisionsListSchema>;
+export type DivisionDto = CreateDivisionDto & {
+  id: number;
+};
+
+export type CreateDivisionsListDto = z.infer<typeof CreateDivisionsListSchema>;
+
+export type DivisionsListDto = {
+  soldier: DivisionDto[];
+  demoman: DivisionDto[];
+};
 
 export type DivisionUsersDto = {
   division: DivisionDto;
@@ -19,6 +28,6 @@ export type ClassDivisionUsersDto = {
 };
 
 export type DivisionValidator = {
-  validate(errors: string[], divisions: DivisionsListDto): void;
-  getMessages(divisions: DivisionsListDto): string[];
+  validate(errors: string[], divisions: CreateDivisionsListDto): void;
+  getMessages(divisions: CreateDivisionsListDto): string[];
 };

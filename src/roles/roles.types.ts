@@ -13,11 +13,6 @@ export type RoleDto = {
   claims: ClaimDto[];
 };
 
-export type RoleUserCount = {
-  roleId: number;
-  userCount: number;
-};
-
 export type RoleValidator<T> = {
   validate(errors: string[], roles: CreateRoleDto[]): void;
   getMessages(items: T[]): string[];
