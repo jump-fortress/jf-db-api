@@ -44,7 +44,7 @@ export async function seedEntitiesAsync() {
     ctx.divisions.create({
       type: DivisionType.SOLDIER,
       name: "Unassigned Soldier",
-      color: "FFFFFF",
+      color: "#FFFFFF",
     });
 
     await ctx.saveAsync();
@@ -56,7 +56,7 @@ export async function seedEntitiesAsync() {
     ctx.divisions.create({
       type: DivisionType.DEMOMAN,
       name: "Unassigned Demoman",
-      color: "FFFFFF",
+      color: "#FFFFFF",
     });
 
     await ctx.saveAsync();

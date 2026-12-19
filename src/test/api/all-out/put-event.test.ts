@@ -148,7 +148,7 @@ describe("PUT /all-out/events/:eventId", () => {
     await ctx.saveAsync();
     const otherDivision = await ctx.divisions.upsert({
       name: "division for all out event",
-      color: "000000",
+      color: "#000000",
     });
     entities.push(otherDivision);
     const event = {

@@ -37,12 +37,12 @@ describe("POST /users/set-divisions", () => {
       {
         type: DivisionType.SOLDIER,
         name: "other soldier division",
-        color: "121212",
+        color: "#121212",
       },
       {
         type: DivisionType.DEMOMAN,
         name: "other demoman division",
-        color: "212121",
+        color: "#212121",
       },
     ]);
   });

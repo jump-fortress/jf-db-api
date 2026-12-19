@@ -17,13 +17,13 @@ export async function createTestEntitiesAsync() {
     {
       id: 100_001,
       name: "soldier division",
-      color: "111111",
+      color: "#111111",
       type: DivisionType.SOLDIER,
     },
     {
       id: 100_002,
       name: "demoman division",
-      color: "222222",
+      color: "#222222",
       type: DivisionType.DEMOMAN,
     },
   ]);
