@@ -5,7 +5,7 @@ import { DivisionType } from "#/db-entities/Division";
 import { MonthlyEventType } from "#/db-entities/MonthlyEvent";
 import { TournamentEventType } from "#/db-entities/TournamentEvent";
 import { UserTempusIdStatus } from "#/db-entities/User";
-import { DivisionSchema, DivisionsListSchema } from "#/divisions/divisions.schemas";
+import { CreateDivisionSchema, CreateDivisionsListSchema } from "#/divisions/divisions.schemas";
 import { CreateLanEventSchema } from "#/lan/lan.schemas";
 import {
   CreateMonthlyEventSchema,
@@ -36,16 +36,16 @@ function register<T extends z.ZodType>(id: string, schema: T) {
 }
 
 const dateTime = register("DateTime", z.iso.datetime());
-const division = register("Division", DivisionSchema);
+const division = register("CreateDivision", CreateDivisionSchema);
 const divisionWithId = register(
   "DivisionWithId",
-  DivisionSchema.extend({
+  CreateDivisionSchema.extend({
     id: z.int().positive(),
   }),
 );
 const divisionWithType = register(
   "DivisionWithType",
-  DivisionSchema.extend({
+  CreateDivisionSchema.extend({
     type: z.enum(Object.values(DivisionType)),
   }),
 );
@@ -153,7 +153,7 @@ register("SetTournamentMatchupWinner", SetTournamentMatchupWinnerSchema);
 register("LeaderboardQuery", LeaderboardQuerySchema);
 register("UserQuery", UserQuerySchema);
 register("TempusId", TempusIdSchema);
-register("DivisionsList", DivisionsListSchema);
+register("CreateDivisionsList", CreateDivisionsListSchema);
 register("CreateRole", CreateRoleSchema);
 register("SetUserDivisions", SetUserDivisionsSchema);
 register("SetUserRole", SetUserRoleSchema);

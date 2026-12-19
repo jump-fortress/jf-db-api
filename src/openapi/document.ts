@@ -158,7 +158,7 @@ const routes: Route[] = [
     operationId: "setDivisions",
     summary: "Replace the division lists",
     claim: "manage divisions",
-    body: "DivisionsList",
+    body: "CreateDivisionsList",
     success: { status: 204, description: "Divisions replaced." },
     input: true,
     errors: [400, 403],
