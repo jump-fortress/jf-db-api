@@ -1,4 +1,4 @@
-import { MikroORM } from "@mikro-orm/core";
+import { MikroORM, RequestContext } from "@mikro-orm/core";
 
 import { AllOutEvent } from "./db-entities/AllOutEvent";
 import { AllOutParticipant } from "./db-entities/AllOutParticipant";
@@ -86,6 +86,10 @@ export const ctx = {
   },
   async saveAsync() {
     return await this.em.flush();
+  },
+  /** Runs work outside an HTTP request (timers, worker callbacks) in its own EntityManager fork. */
+  async runInNewContextAsync<T>(fn: () => Promise<T>) {
+    return await RequestContext.create(this.orm.em, fn);
   },
 };
 

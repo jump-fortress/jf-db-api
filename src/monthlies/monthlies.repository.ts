@@ -178,20 +178,6 @@ export const monthliesRepository = {
     await ctx.saveAsync();
   },
 
-  async verifyLeaderboardItemsAsync(
-    items: {
-      leaderboardItem: MonthlyLeaderboardItem;
-      prTimestamp: Date;
-    }[],
-  ) {
-    items.forEach((i) => {
-      i.leaderboardItem.verified = true;
-      i.leaderboardItem.prTimestamp = i.prTimestamp;
-    });
-
-    await ctx.saveAsync();
-  },
-
   async setParticipantDivisionAsync(participant: MonthlyParticipant, division: Division) {
     participant.division = Reference.create(division);
     await ctx.saveAsync();
@@ -227,13 +213,27 @@ export const monthliesRepository = {
     await ctx.saveAsync();
   },
 
-  async deleteLeaderboardItemsAsync(items: MonthlyLeaderboardItem[]) {
-    items.forEach((i) => ctx.em.remove(i));
-    await ctx.saveAsync();
+  async resolveLeaderboardSubmissionsAsync({
+    submissions,
+    rejectedItems,
+    verifiedItems,
+  }: {
+    submissions: MonthlyLeaderboardSubmission[];
+    rejectedItems: MonthlyLeaderboardItem[];
+    verifiedItems: { leaderboardItem: MonthlyLeaderboardItem; prTimestamp: Date }[];
+  }) {
+    await ctx.em.transactional(async (em) => {
+      submissions.forEach((s) => em.remove(s));
+      rejectedItems.forEach((i) => em.remove(i));
+      verifiedItems.forEach((i) => {
+        i.leaderboardItem.verified = true;
+        i.leaderboardItem.prTimestamp = i.prTimestamp;
+      });
+    });
   },
 
-  async deleteLeaderboardSubmissionsAsync(submissions: MonthlyLeaderboardSubmission[]) {
-    submissions.forEach((s) => ctx.em.remove(s));
+  async deleteLeaderboardItemsAsync(items: MonthlyLeaderboardItem[]) {
+    items.forEach((i) => ctx.em.remove(i));
     await ctx.saveAsync();
   },
 };
