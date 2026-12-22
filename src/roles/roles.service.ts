@@ -11,16 +11,17 @@ import {
   RolesHaveUsersError,
 } from "./roles.errors";
 import { rolesRepository } from "./roles.repository";
-import { CreateRoleDto, RoleDto, RoleValidator } from "./roles.types";
+import { CreateRoleDto, RoleDetailsDto, RoleValidator } from "./roles.types";
 import { roleUniqueClaimValidator } from "./validators/role-unique-claim.validator";
 import { roleUniqueNameValidator } from "./validators/role-unique-name.validator";
 
 export const rolesService = {
-  async getAllRolesAsync(): Promise<RoleDto[]> {
+  async getAllRolesAsync(): Promise<RoleDetailsDto[]> {
     const roles = await rolesRepository.getAllRolesAsync();
     const defaultRoles = await rolesRepository.getDefaultRolesAsync();
-    return roles.map(({ id, name, claimCollection }) => ({
+    return roles.map(({ id, level, name, claimCollection }) => ({
       id,
+      level,
       isDefault: defaultRoles.some((r) => r.id === id),
       name,
       claims: claimCollection.$.map(({ id, name }) => ({
@@ -90,8 +91,9 @@ async function checkDefaultRolesAsync(roles: CreateRoleDto[]) {
   const modified = defaultRoles
     .filter((d) => {
       const defaultClaimIds = d.claimCollection.$.map((c) => c.id).sort();
-      const claimIds = roles.find((r) => r.name === d.name)!.claimIds.sort();
-      return JSON.stringify(defaultClaimIds) !== JSON.stringify(claimIds);
+      const role = roles.find((r) => r.name === d.name)!;
+      const claimIds = role.claimIds.sort();
+      return d.level !== role.level || JSON.stringify(defaultClaimIds) !== JSON.stringify(claimIds);
     })
     .map((m) => m.name);
 
