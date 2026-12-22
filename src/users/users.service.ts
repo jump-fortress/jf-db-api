@@ -16,6 +16,7 @@ import {
   AlreadySetTempusIdError,
   CannotSetOwnRoleError,
   CannotSetRoleWithLevelError,
+  CannotSetUserRoleError,
 } from "./users.errors";
 import { usersRepository } from "./users.repository";
 import { SetUserDivisions, SetUserRole, UserDivisions } from "./users.types";
@@ -82,13 +83,17 @@ function checkUserTempusIdNotSet(user: User) {
   }
 }
 
-function checkUserCanSetRole(adminUser: LoadedUser, otherUser: User, role: Role) {
+function checkUserCanSetRole(adminUser: LoadedUser, otherUser: LoadedUser, role: Role) {
   if (adminUser.id === otherUser.id) {
     throw new CannotSetOwnRoleError();
   }
 
   if (adminUser.role.$.level >= role.level) {
     throw new CannotSetRoleWithLevelError();
+  }
+
+  if (otherUser.role.$.level <= adminUser.role.$.level) {
+    throw new CannotSetUserRoleError();
   }
 }
 
