@@ -61,7 +61,7 @@ export function convertToSteam64Id(steamId: string) {
 export function getAppUser(user: LoadedUser, steamUser: SteamUser): AppUser {
   const [soldierDivision, demomanDivision] = [DivisionType.SOLDIER, DivisionType.DEMOMAN]
     .map((t) => user.divisionCollection.$.find((d) => d.type === t)!)
-    .map(({ name, color }) => ({ name, color }));
+    .map(({ id, name, color }) => ({ id, name, color }));
 
   return {
     ...steamUser,

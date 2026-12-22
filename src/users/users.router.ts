@@ -4,6 +4,7 @@ import { UserTempusIdStatus } from "#/db-entities/User";
 import { AppError } from "#/errors";
 import { bodySchema } from "#/middlewares/body-schema.middleware";
 import { getAppError } from "#/middlewares/error-handler.middleware";
+import { id } from "#/middlewares/id.middleware";
 import { loggedIn } from "#/middlewares/logged-in.middleware";
 import { querySchema } from "#/middlewares/query-schema.middleware";
 import { userCan } from "#/middlewares/user-can.middleware";
@@ -26,7 +27,11 @@ usersRouter.get("/", querySchema(UserQuerySchema), async (req, res) => {
 usersRouter.get("/me", loggedIn, async (req, res) => {
   const user = req.user!;
   const steamUser = await steamService.getUserAsync(user.steam64Id);
-  return res.status(200).json({ user: getAppUser(user, steamUser) });
+  return res.status(200).json(getAppUser(user, steamUser));
+});
+
+usersRouter.get("/:userId", id("userId"), async (req, res) => {
+  return res.status(200).json(await usersService.getAppUserByIdAsync(req.ids.userId));
 });
 
 usersRouter.post(
