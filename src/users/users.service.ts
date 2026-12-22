@@ -41,6 +41,12 @@ export const usersService = {
       .filter((u) => u.name.toLowerCase().includes(query.toLowerCase()));
   },
 
+  async getAppUserByIdAsync(userId: number): Promise<AppUser> {
+    const user = await getUserAsync(userId);
+    const steamUser = await steamService.getUserAsync(user.steam64Id);
+    return getAppUser(user, steamUser);
+  },
+
   async verifyAndSetTempusIdAsync(user: User, tempusId: number) {
     checkUserTempusIdNotSet(user);
     await usersRepository.setTempusIdStatus(user, UserTempusIdStatus.VERIFYING);
