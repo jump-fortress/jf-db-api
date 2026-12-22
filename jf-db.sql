@@ -550,7 +550,7 @@ CREATE TRIGGER trg_tournament_matchup_end_event_after_insert
 AFTER INSERT ON tournament_matchup
 FOR EACH ROW
 UPDATE tournament_event
-SET `end` = CURRENT_TIMESTAMP
+SET `end` = UTC_TIMESTAMP()
 WHERE id = NEW.event_id
   AND NEW.winner_index IS NOT NULL
   AND NEW.bracket_index = 0
@@ -560,7 +560,7 @@ CREATE TRIGGER trg_tournament_matchup_end_event_after_update
 AFTER UPDATE ON tournament_matchup
 FOR EACH ROW
 UPDATE tournament_event
-SET `end` = CURRENT_TIMESTAMP
+SET `end` = UTC_TIMESTAMP()
 WHERE id = NEW.event_id
   AND NEW.winner_index IS NOT NULL
   AND (OLD.winner_index IS NULL OR OLD.winner_index <> NEW.winner_index)
