@@ -68,7 +68,11 @@ export function getAppUser(user: LoadedUser, steamUser: SteamUser): AppUser {
     id: user.id,
     tempusId: user.tempusId,
     tempusIdStatus: user.tempusIdStatus,
-    role: user.role.$.name,
+    role: {
+      id: user.role.$.id,
+      level: user.role.$.level,
+      name: user.role.$.name,
+    },
     claims: user.role.$.claimCollection.$.map((c) => c.name),
     soldierDivision,
     demomanDivision,

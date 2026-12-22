@@ -29,7 +29,11 @@ describe("GET /users/:userId", () => {
       id: testUser1.id,
       tempusId: testUser1.tempusId,
       tempusIdStatus: testUser1.tempusIdStatus,
-      role: testUser1.role.$.name,
+      role: {
+        id: testUser1.role.$.id,
+        level: testUser1.role.$.level,
+        name: testUser1.role.$.name,
+      },
       claims: [],
       soldierDivision: {
         id: testSoldierDivision.id,

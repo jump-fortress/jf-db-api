@@ -6,6 +6,7 @@ import { TUserTempusIdStatus, User } from "./db-entities/User";
 import { DivisionDto } from "./divisions/divisions.types";
 import { LanEventPreviewDto } from "./lan/lan.types";
 import { MonthlyEventPreviewDto } from "./monthlies/monthlies.types";
+import { RoleDto } from "./roles/roles.types";
 import {
   CreateDivisionMapSchema,
   CreateTimeLimitedDivisionMapSchema,
@@ -25,7 +26,7 @@ export type SteamUserWithId = SteamUser & {
 
 export type AppUser = SteamUser & {
   id: number;
-  role: string;
+  role: RoleDto;
   tempusId?: number | undefined;
   tempusIdStatus: TUserTempusIdStatus;
   claims: string[];
