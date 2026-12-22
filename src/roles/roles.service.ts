@@ -2,7 +2,7 @@ import { ClaimsNotFoundError } from "#/claims/claims.errors";
 import { claimsRepository } from "#/claims/claims.repository";
 import { ValidationError } from "#/errors";
 import { steamService } from "#/steam/steam.service";
-import { SteamUserWithId } from "#/types";
+import { SteamUserWithId, UserCount } from "#/types";
 
 import {
   DefaultRolesDeletedError,
@@ -11,7 +11,7 @@ import {
   RolesHaveUsersError,
 } from "./roles.errors";
 import { rolesRepository } from "./roles.repository";
-import { CreateRoleDto, RoleDto, RoleUserCount, RoleValidator } from "./roles.types";
+import { CreateRoleDto, RoleDto, RoleValidator } from "./roles.types";
 import { roleUniqueClaimValidator } from "./validators/role-unique-claim.validator";
 import { roleUniqueNameValidator } from "./validators/role-unique-name.validator";
 
@@ -30,11 +30,11 @@ export const rolesService = {
     }));
   },
 
-  async getAllRoleUserCounts(): Promise<RoleUserCount[]> {
+  async getAllRoleUserCounts(): Promise<UserCount[]> {
     const roles = await rolesRepository.getAllRolesAsync();
     return await Promise.all(
       roles.map(async ({ id, userCollection }) => ({
-        roleId: id,
+        id,
         userCount: await userCollection.loadCount(),
       })),
     );

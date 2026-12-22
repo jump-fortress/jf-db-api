@@ -87,6 +87,7 @@ export const monthliesService = {
         id,
         name,
         division: {
+          id: division.$.id,
           name: division.$.name,
           color: division.$.color,
         },
@@ -115,6 +116,7 @@ export const monthliesService = {
       id: p.id,
       resigned: p.resigned,
       division: {
+        id: p.division.$.id,
         name: p.division.$.name,
         color: p.division.$.color,
       },
@@ -368,6 +370,7 @@ function getPrizeDtos(prizes: Loaded<MonthlyPrize, "division">[]) {
   return Object.values(groups).map((group) => ({
     keyAmounts: group!.sort((a, b) => a.placement - b.placement).map(({ keyAmount }) => keyAmount),
     division: {
+      id: group![0].division.$.id,
       name: group![0].division.$.name,
       color: group![0].division.$.color,
     },

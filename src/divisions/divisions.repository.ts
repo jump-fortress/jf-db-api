@@ -3,7 +3,7 @@ import { wrap } from "@mikro-orm/core";
 import { ctx } from "#/db-context";
 import { DivisionType, TDivisionType } from "#/db-entities/Division";
 
-import { DivisionsListDto, DivisionDto } from "./divisions.types";
+import { CreateDivisionsListDto, CreateDivisionDto } from "./divisions.types";
 
 export const divisionsRepository = {
   async getAllDivisionsAsync() {
@@ -33,8 +33,8 @@ export const divisionsRepository = {
     return await ctx.divisions.find({ id: { $in: divisionIds } });
   },
 
-  async setDivisionsAsync(divisions: DivisionsListDto) {
-    const divisionsMap = new Map<string, DivisionDto & { type: TDivisionType }>([
+  async setDivisionsAsync(divisions: CreateDivisionsListDto) {
+    const divisionsMap = new Map<string, CreateDivisionDto & { type: TDivisionType }>([
       ...divisions.soldier.map((d) => [d.name, { ...d, type: DivisionType.SOLDIER }] as const),
       ...divisions.demoman.map((d) => [d.name, { ...d, type: DivisionType.DEMOMAN }] as const),
     ]);

@@ -122,7 +122,7 @@ describe("PUT /monthlies/events/:eventId", () => {
     });
     const otherDivision = await ctx.divisions.upsert({
       name: "division for monthly event",
-      color: "000000",
+      color: "#000000",
     });
     entities.push(otherDivision);
     const event = {

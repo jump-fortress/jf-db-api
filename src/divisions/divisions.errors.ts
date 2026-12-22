@@ -1,4 +1,16 @@
-import { DefaultEntitiesDeletedError, ForbiddenError, NotFoundByIdsError } from "#/errors";
+import {
+  DefaultEntitiesDeletedError,
+  ForbiddenError,
+  NotFoundByIdError,
+  NotFoundByIdsError,
+} from "#/errors";
+
+export class DivisionNotFoundError extends NotFoundByIdError {
+  constructor(divisonId: number) {
+    super("Division", divisonId);
+    this.name = "DivisionNotFoundError";
+  }
+}
 
 export class DivisionsNotFoundError extends NotFoundByIdsError {
   constructor(divisionIds: number[]) {

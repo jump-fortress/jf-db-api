@@ -56,6 +56,11 @@ export type DivisionMapDto = {
   division: DivisionDto;
 };
 
+export type UserCount = {
+  id: number;
+  userCount: number;
+};
+
 export type TimeLimitedDivisionMapDto = DivisionMapDto & {
   timeLimit: number;
 };

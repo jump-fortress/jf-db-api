@@ -127,7 +127,7 @@ describe("POST /monthlies/events/:eventId/registration", () => {
     entities.push(event);
     const division = await ctx.divisions.upsert({
       name: "not users division",
-      color: "000000",
+      color: "#000000",
     });
     entities.push(division);
     await ctx.monthlies.maps.upsert({

@@ -28,7 +28,7 @@ async function getMonthliesServiceAsync() {
 async function setupTestEntitesAsync() {
   const testSoldierDivision = await ctx.divisions.upsert({
     name: "soldier division",
-    color: "000000",
+    color: "#000000",
     type: DivisionType.SOLDIER,
   });
 

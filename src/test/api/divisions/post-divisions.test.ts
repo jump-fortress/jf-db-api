@@ -40,18 +40,18 @@ describe("POST /divisions", () => {
       {
         type: "soldier",
         name: "division to delete",
-        color: "000000",
+        color: "#000000",
       },
       {
         type: "demoman",
         name: "division to update",
-        color: "111111",
+        color: "#111111",
       },
     ]);
     entities.push(divisionToUpdate);
     const divisionToCreate = {
       name: "division to create",
-      color: "222222",
+      color: "#222222",
     };
     const otherDivisions = (await ctx.divisions.findAll()).filter(
       (d) =>
@@ -59,7 +59,7 @@ describe("POST /divisions", () => {
     );
 
     const otherDivisionGroups = Object.groupBy(otherDivisions, (d) => d.type);
-    const updatedColor = "333333";
+    const updatedColor = "#333333";
     const divisions = {
       soldier: [
         ...otherDivisionGroups.soldier!.map(({ name, color }) => ({ name, color })),
@@ -90,7 +90,7 @@ describe("POST /divisions", () => {
     const division = {
       type: DivisionType.SOLDIER,
       name: "duplicate division",
-      color: "000000",
+      color: "#000000",
     };
     const divisions = {
       soldier: [division, division],

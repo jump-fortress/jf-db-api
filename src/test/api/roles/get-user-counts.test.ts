@@ -23,13 +23,13 @@ describe("GET /roles/user-counts", () => {
     const res = await request();
 
     assert.equal(res.statusCode, 200);
-    assert.deepStrictEqual(Object.keys(res.body[0]), ["roleId", "userCount"]);
+    assert.deepStrictEqual(Object.keys(res.body[0]), ["id", "userCount"]);
     assert.containsSubset(res.body, [
       {
-        roleId: headAdminRole.id,
+        id: headAdminRole.id,
       },
       {
-        roleId: userRole.id,
+        id: userRole.id,
       },
     ]);
   });
