@@ -5,6 +5,7 @@ import { afterAll, assert, beforeAll, describe, it } from "vitest";
 import { app } from "#/app";
 import { ClaimsNotFoundError } from "#/claims/claims.errors";
 import { ctx } from "#/db-context";
+import { headAdminRole, userRole } from "#/default-entities";
 import { getAppError } from "#/middlewares/error-handler.middleware";
 import {
   DefaultRolesDeletedError,
@@ -47,19 +48,22 @@ describe("POST /roles", () => {
     await ctx.saveAsync();
     const roleToCreate = {
       name: "role to create",
+      level: 1,
       claimIds: [manageEventsClaim.id],
     };
     const otherRoles = (await ctx.roles.findAll({ populate: ["claimCollection"] })).filter(
       (d) => ![roleToCreate.name, roleToUpdate.name, roleToDelete.name].includes(d.name),
     );
     const roles = [
-      ...otherRoles.map(({ name, claimCollection }) => ({
+      ...otherRoles.map(({ name, level, claimCollection }) => ({
         name,
+        level,
         claimIds: claimCollection.map((c) => c.id),
       })),
       roleToCreate,
       {
         name: roleToUpdate.name,
+        level: roleToUpdate.level,
         claimIds: [],
       },
     ];
@@ -75,13 +79,15 @@ describe("POST /roles", () => {
     entities.push(createdRole);
     assert.containsSubset(createdRole.serialize(), {
       name: roleToCreate.name,
-      claimCollection: [manageEventsClaim.id],
+      level: roleToCreate.level,
+      claimCollection: roleToCreate.claimIds,
     });
   });
 
   it("returns validation error when there are multiple roles with same name", async () => {
     const role = {
       name: "duplicate role",
+      level: 1,
       claimIds: [],
     };
 
@@ -97,6 +103,7 @@ describe("POST /roles", () => {
   it("returns validation error when a role has duplicate claim ids", async () => {
     const role = {
       name: "role with duplicate clam ids",
+      level: 1,
       claimIds: [1, 1],
     };
 
@@ -121,16 +128,41 @@ describe("POST /roles", () => {
     );
   });
 
-  it("returns default roles modified error when trying to modify default roles", async () => {
+  it("returns default roles modified error when trying to modify default role claims", async () => {
     const manageEventsClaim = await ctx.claims.findOneOrFail({ name: "manage events" });
     const roles = [
       {
         name: "head admin",
+        level: headAdminRole.level,
         claimIds: [],
       },
       {
         name: "user",
+        level: userRole.level,
         claimIds: [manageEventsClaim.id],
+      },
+    ];
+
+    const res = await loginAs(testHeadAdmin, request(roles));
+
+    assert.equal(res.status, 403);
+    assert.deepStrictEqual(
+      res.body,
+      getAppError(new DefaultRolesModifiedError(["user", "head admin"])),
+    );
+  });
+
+  it("returns default roles modified error when trying to modify default role level", async () => {
+    const roles = [
+      {
+        name: "head admin",
+        level: 9999,
+        claimIds: headAdminRole.claimCollection.$.map((c) => c.id),
+      },
+      {
+        name: "user",
+        level: 0,
+        claimIds: userRole.claimCollection.$.map((c) => c.id),
       },
     ];
 
@@ -150,7 +182,11 @@ describe("POST /roles", () => {
     entities.push(role);
     const otherRoles = (await ctx.roles.findAll())
       .filter((r) => r.name !== role.name)
-      .map(({ name, claimCollection }) => ({ name, claimIds: claimCollection.map((c) => c.id) }));
+      .map(({ name, level, claimCollection }) => ({
+        name,
+        level,
+        claimIds: claimCollection.map((c) => c.id),
+      }));
 
     const res = await loginAs(testHeadAdmin, request(otherRoles));
 
@@ -159,7 +195,7 @@ describe("POST /roles", () => {
   });
 
   it("returns claims not found error when a role has not existing claim ids", async () => {
-    const role = { name: "role with missing claim", claimIds: [200_000] };
+    const role = { name: "role with missing claim", level: 1, claimIds: [200_000] };
 
     const res = await loginAs(testHeadAdmin, request([role]));
 

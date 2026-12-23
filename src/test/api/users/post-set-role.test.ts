@@ -8,7 +8,11 @@ import { UserTempusIdStatus } from "#/db-entities/User";
 import { headAdminRole, userRole } from "#/default-entities";
 import { getAppError } from "#/middlewares/error-handler.middleware";
 import { RoleNotFoundError } from "#/roles/roles.errors";
-import { CannotSetOwnRoleError, CannotSetRoleWithLevelError } from "#/users/users.errors";
+import {
+  CannotSetOwnRoleError,
+  CannotSetRoleWithLevelError,
+  CannotSetUserRoleError,
+} from "#/users/users.errors";
 
 import { testHeadAdmin, testUser1 } from "../test-entities";
 import { loginAs, setupApiTestSuiteAsync, teardownApiTestSuiteAsync } from "../util";
@@ -51,17 +55,6 @@ describe("POST /users/set-role", () => {
     assert.equal(user.role.id, userRole.id);
   });
 
-  it("returns role not found error when role doesn't exist", async () => {
-    const setUserRole = {
-      userId: testUser1.id,
-      roleId: 200_000,
-    };
-    const res = await loginAs(testHeadAdmin, request(setUserRole));
-
-    assert.equal(res.statusCode, 404);
-    assert.deepStrictEqual(res.body, getAppError(new RoleNotFoundError(200_000)));
-  });
-
   it("returns cannot set own role error when admin tries to set their own role", async () => {
     const setUserRole = {
       userId: testHeadAdmin.id,
@@ -89,6 +82,31 @@ describe("POST /users/set-role", () => {
 
     assert.equal(res.status, 403);
     assert.deepStrictEqual(res.body, getAppError(new CannotSetRoleWithLevelError()));
+  });
+
+  it("returns cannot set user role error when admin tries to set a user's role whose role level is lower than theirs", async () => {
+    const adminRole = await ctx.roles.upsert({
+      level: 10,
+      name: "admin",
+    });
+    const claims = await ctx.claims.findAll();
+    adminRole.claimCollection.set([claims.find((c) => c.name === "manage users")!]);
+    await ctx.saveAsync();
+    const admin = await ctx.users.upsert({
+      steam64Id: "76561198035005297",
+      tempusIdStatus: UserTempusIdStatus.UNSET,
+      role: adminRole,
+    });
+    entities.push(admin);
+
+    const setUserRole = {
+      userId: testHeadAdmin.id,
+      roleId: userRole.id,
+    };
+    const res = await loginAs(admin, request(setUserRole));
+
+    assert.equal(res.status, 403);
+    assert.deepStrictEqual(res.body, getAppError(new CannotSetUserRoleError()));
   });
 
   it("returns role not found error when role doesn't exist", async () => {

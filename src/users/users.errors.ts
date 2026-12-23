@@ -31,3 +31,11 @@ export class CannotSetRoleWithLevelError extends ForbiddenError {
     this.name = "CannotSetRoleWithLevelError";
   }
 }
+
+export class CannotSetUserRoleError extends ForbiddenError {
+  constructor() {
+    super();
+    this.message = "Cannot set this user's role";
+    this.name = "CannotSetUserRoleError";
+  }
+}

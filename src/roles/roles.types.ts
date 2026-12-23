@@ -8,7 +8,14 @@ export type CreateRoleDto = z.infer<typeof CreateRoleSchema>;
 
 export type RoleDto = {
   id: number;
-  isDefault: boolean;
+  level: number;
+  name: string;
+};
+
+export type RoleDetailsDto = {
+  id: number;
+  level: number;
+  isDefault?: boolean;
   name: string;
   claims: ClaimDto[];
 };

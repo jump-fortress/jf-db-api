@@ -47,6 +47,7 @@ export const rolesRepository = {
     const created = rolesMap.values().map((r) => {
       const createdRole = ctx.roles.create({
         name: r.name,
+        level: r.level,
       });
 
       const roleClaims = r.claimIds.map((cId) => claimsMap.get(cId)!);
