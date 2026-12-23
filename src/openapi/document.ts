@@ -7,6 +7,7 @@ type ErrorStatus = 400 | 403 | 404 | 409 | 502;
 type Success =
   | { status: 200 | 201; description: string; schema: string }
   | { status: 200 | 201; description: string; arrayOf: string }
+  | { status: 200; description: string }
   | { status: 204; description: string }
   | { status: 302; description: string }
   | { status: 200; description: string; sse: Record<string, unknown> };
@@ -38,6 +39,25 @@ const appErrorOrString = {
 };
 
 const routes: Route[] = [
+  {
+    method: "get",
+    path: "/openapi.json",
+    tag: "System",
+    operationId: "getOpenApiDocument",
+    summary: "Get the OpenAPI document",
+    success: {
+      status: 200,
+      description: "The OpenAPI 3.0 document for this API.",
+    },
+  },
+  {
+    method: "get",
+    path: "/heartbeat",
+    tag: "System",
+    operationId: "heartbeat",
+    summary: "Check API availability",
+    success: { status: 204, description: "The API is available." },
+  },
   {
     method: "get",
     path: "/auth/init",
@@ -83,6 +103,26 @@ const routes: Route[] = [
       "A Steam id2, id3, or steam64 id returns that user. Any other string returns users whose Steam name contains it.",
     query: "UserQuery",
     success: { status: 200, description: "Matching users.", arrayOf: "AppUser" },
+    input: true,
+    errors: [404, 502],
+  },
+  {
+    method: "get",
+    path: "/users/me",
+    tag: "Users",
+    operationId: "getCurrentUser",
+    summary: "Get the signed-in user",
+    auth: true,
+    success: { status: 200, description: "The signed-in user.", schema: "AppUser" },
+    errors: [502],
+  },
+  {
+    method: "get",
+    path: "/users/{userId}",
+    tag: "Users",
+    operationId: "getUser",
+    summary: "Get a user by id",
+    success: { status: 200, description: "The user.", schema: "AppUser" },
     input: true,
     errors: [404, 502],
   },
@@ -140,16 +180,29 @@ const routes: Route[] = [
   },
   {
     method: "get",
-    path: "/divisions/users",
+    path: "/divisions/user-counts",
     tag: "Divisions",
-    operationId: "listDivisionUsers",
-    summary: "List users grouped by division",
+    operationId: "listDivisionUserCounts",
+    summary: "List user counts for divisions",
     success: {
       status: 200,
-      description: "Soldier and demoman division memberships.",
-      schema: "ClassDivisionUsers",
+      description: "User counts grouped by division id.",
+      arrayOf: "UserCount",
     },
-    errors: [502],
+  },
+  {
+    method: "get",
+    path: "/divisions/{divisionId}/users",
+    tag: "Divisions",
+    operationId: "listUsersInDivision",
+    summary: "List users in a division",
+    success: {
+      status: 200,
+      description: "Users assigned to the division.",
+      arrayOf: "SteamUserWithId",
+    },
+    input: true,
+    errors: [404, 502],
   },
   {
     method: "post",
@@ -178,6 +231,32 @@ const routes: Route[] = [
     operationId: "listRoles",
     summary: "List roles",
     success: { status: 200, description: "All roles and their claims.", arrayOf: "Role" },
+  },
+  {
+    method: "get",
+    path: "/roles/user-counts",
+    tag: "Roles",
+    operationId: "listRoleUserCounts",
+    summary: "List user counts for roles",
+    success: {
+      status: 200,
+      description: "User counts grouped by role id.",
+      arrayOf: "UserCount",
+    },
+  },
+  {
+    method: "get",
+    path: "/roles/{roleId}/users",
+    tag: "Roles",
+    operationId: "listUsersInRole",
+    summary: "List users in a role",
+    success: {
+      status: 200,
+      description: "Users assigned to the role.",
+      arrayOf: "SteamUserWithId",
+    },
+    input: true,
+    errors: [404, 502],
   },
   {
     method: "post",
@@ -723,6 +802,7 @@ export const openApiDocument = {
   },
   servers: [{ url: "/" }],
   tags: [
+    { name: "System", description: "API health and documentation." },
     { name: "Auth", description: "Steam login and JWT issuance." },
     { name: "Users", description: "User search and account updates." },
     { name: "Divisions", description: "Soldier and demoman divisions." },

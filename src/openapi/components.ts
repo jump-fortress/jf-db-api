@@ -61,12 +61,16 @@ const appUser = register(
   "AppUser",
   steamUser.extend({
     id: z.int().positive(),
-    role: z.string(),
+    role: z.object({
+      id: z.int().positive(),
+      level: z.int().nonnegative(),
+      name: z.string(),
+    }),
     tempusId: z.int().positive().nullable(),
     tempusIdStatus: z.enum(Object.values(UserTempusIdStatus)),
     claims: z.array(z.string()),
-    soldierDivision: division,
-    demomanDivision: division,
+    soldierDivision: divisionWithId,
+    demomanDivision: divisionWithId,
   }),
 );
 register(
@@ -76,6 +80,12 @@ register(
     resigned: z.boolean(),
     soldierDivision: division,
     demomanDivision: division,
+  }),
+);
+register(
+  "SteamUserWithId",
+  steamUser.extend({
+    id: z.int().positive(),
   }),
 );
 const lanParticipant = register(
@@ -162,6 +172,13 @@ register(
   z.object({
     soldier: z.array(divisionWithId),
     demoman: z.array(divisionWithId),
+  }),
+);
+register(
+  "UserCount",
+  z.object({
+    id: z.int().positive(),
+    userCount: z.int().nonnegative(),
   }),
 );
 const divisionUsers = register(
@@ -402,6 +419,8 @@ register(
   "Role",
   z.object({
     id: z.int().positive(),
+    level: z.int().nonnegative(),
+    isDefault: z.boolean().optional(),
     name: z.string(),
     claims: z.array(claim),
   }),
