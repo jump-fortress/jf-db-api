@@ -172,9 +172,9 @@ export const tournamentsService = {
     updateBracketsCacheAsync(matchup.event.id);
   },
 
-  async disqualifyParticipantAsync(participantId: number) {
+  async setParticipantDisqualificationAsync(participantId: number, disqualified: boolean) {
     const participant = await getParticipantByIdAsync(participantId);
-    await tournamentsRepository.disqualifyParticipantAsync(participant);
+    await tournamentsRepository.setParticipantDisqualificationAsync(participant, disqualified);
   },
 
   async cancelEventAsync(eventId: number) {

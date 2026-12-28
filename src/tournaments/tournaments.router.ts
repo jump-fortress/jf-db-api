@@ -6,6 +6,7 @@ import { getAppError } from "#/middlewares/error-handler.middleware";
 import { id } from "#/middlewares/id.middleware";
 import { loggedIn } from "#/middlewares/logged-in.middleware";
 import { userCan } from "#/middlewares/user-can.middleware";
+import { SetDisqualificationSchema } from "#/schemas";
 import { initSse } from "#/sse";
 
 import {
@@ -100,12 +101,17 @@ tournamentsRouter.post(
 );
 
 tournamentsRouter.post(
-  "/participants/:participantId/disqualify",
+  "/participants/:participantId/set-disqualification",
   loggedIn,
   userCan("manage events"),
   id("participantId"),
+  bodySchema(SetDisqualificationSchema),
   async (req, res) => {
-    await tournamentsService.disqualifyParticipantAsync(req.ids.participantId);
+    const { disqualified } = SetDisqualificationSchema.parse(req.body);
+    await tournamentsService.setParticipantDisqualificationAsync(
+      req.ids.participantId,
+      disqualified,
+    );
     res.status(204).send();
   },
 );
