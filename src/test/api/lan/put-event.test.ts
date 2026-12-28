@@ -107,7 +107,7 @@ describe("PUT /lan/events/:eventId", () => {
       trailerUrl: event.trailerUrl,
     });
     const updatedMaps = await ctx.lan.maps.find({ event: originalEvent });
-    assert.lengthOf(updatedMaps, 2);
+    assert.lengthOf(updatedMaps, 3);
     assert.containsSubset(
       updatedMaps.map((m) => m.serialize()),
       [
