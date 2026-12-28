@@ -2,7 +2,6 @@ import supertest from "supertest";
 import { afterAll, assert, beforeAll, describe, it } from "vitest";
 
 import { app } from "#/app";
-import { DivisionType } from "#/db-entities/Division";
 import { EventNotFoundError } from "#/errors";
 import { getAppError } from "#/middlewares/error-handler.middleware";
 
@@ -50,9 +49,9 @@ describe("GET /all-out/events/:eventId", () => {
               name: testAllOutStage1SoldierMap.name,
               timeLimit: testAllOutStage1SoldierMap.timeLimit,
               division: {
+                id: testSoldierDivision.id,
                 name: testSoldierDivision.name,
                 color: testSoldierDivision.color,
-                type: DivisionType.SOLDIER,
               },
             },
           ],
@@ -62,9 +61,9 @@ describe("GET /all-out/events/:eventId", () => {
               name: testAllOutStage1DemomanMap.name,
               timeLimit: testAllOutStage1DemomanMap.timeLimit,
               division: {
+                id: testDemomanDivision.id,
                 name: testDemomanDivision.name,
                 color: testDemomanDivision.color,
-                type: DivisionType.DEMOMAN,
               },
             },
           ],
@@ -80,9 +79,9 @@ describe("GET /all-out/events/:eventId", () => {
               id: testAllOutStage2SoldierMap.id,
               name: testAllOutStage2SoldierMap.name,
               division: {
+                id: testSoldierDivision.id,
                 name: testSoldierDivision.name,
                 color: testSoldierDivision.color,
-                type: DivisionType.SOLDIER,
               },
             },
           ],
@@ -91,9 +90,9 @@ describe("GET /all-out/events/:eventId", () => {
               id: testAllOutStage2DemomanMap.id,
               name: testAllOutStage2DemomanMap.name,
               division: {
+                id: testDemomanDivision.id,
                 name: testDemomanDivision.name,
                 color: testDemomanDivision.color,
-                type: DivisionType.DEMOMAN,
               },
             },
           ],
@@ -109,9 +108,9 @@ describe("GET /all-out/events/:eventId", () => {
               id: testAllOutStage3SoldierMap.id,
               name: testAllOutStage3SoldierMap.name,
               division: {
+                id: testSoldierDivision.id,
                 name: testSoldierDivision.name,
                 color: testSoldierDivision.color,
-                type: DivisionType.SOLDIER,
               },
             },
           ],
@@ -120,9 +119,9 @@ describe("GET /all-out/events/:eventId", () => {
               id: testAllOutStage3DemomanMap.id,
               name: testAllOutStage3DemomanMap.name,
               division: {
+                id: testDemomanDivision.id,
                 name: testDemomanDivision.name,
                 color: testDemomanDivision.color,
-                type: DivisionType.DEMOMAN,
               },
             },
           ],
