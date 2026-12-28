@@ -85,7 +85,7 @@ export function getUserDivisionDtos(user: {
   const [soldierDivision, demomanDivision] = [
     user.divisionCollection.$.find((d) => d.type === DivisionType.SOLDIER)!,
     user.divisionCollection.$.find((d) => d.type === DivisionType.DEMOMAN)!,
-  ].map(({ name, color }) => ({ name, color }));
+  ].map(({ id, name, color }) => ({ id, name, color }));
 
   return {
     soldierDivision,
