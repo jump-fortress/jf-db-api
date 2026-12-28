@@ -10,12 +10,12 @@ import { getAppError } from "#/middlewares/error-handler.middleware";
 import { testHeadAdmin, testUser1 } from "../test-entities";
 import { loginAs, setupApiTestSuiteAsync, teardownApiTestSuiteAsync } from "../util";
 
-function request(id: number) {
-  return supertest(app).post(`/lan/participants/${id}/disqualify`);
+function request(id: number, disqualified?: boolean) {
+  return supertest(app).post(`/lan/participants/${id}/set-disqualification`).send({ disqualified });
 }
 
 const entities: BaseEntity[] = [];
-describe("POST /lan/participants/:participantId/disqualify", () => {
+describe("POST /lan/participants/:participantId/set-disqualification", () => {
   beforeAll(async () => {
     await setupApiTestSuiteAsync();
   });
@@ -24,7 +24,7 @@ describe("POST /lan/participants/:participantId/disqualify", () => {
     await teardownApiTestSuiteAsync(entities);
   });
 
-  it("disqualifies participant", async () => {
+  it("sets disqualification of participant", async () => {
     const event = await ctx.lan.events.upsert({
       name: "lan event",
       start: new Date(`2030-01-01 10:00`),
@@ -37,14 +37,20 @@ describe("POST /lan/participants/:participantId/disqualify", () => {
       alias: "",
     });
 
-    const res = await loginAs(testHeadAdmin, request(participant.id));
+    const res = await loginAs(testHeadAdmin, request(participant.id, true));
 
     assert(res.ok);
     assert(participant.disqualified);
   });
 
-  it("returns participant not found error when participant doesn't exist", async () => {
+  it("returns bad request when body is incorrect", async () => {
     const res = await loginAs(testHeadAdmin, request(200_000));
+
+    assert.equal(res.statusCode, 400);
+  });
+
+  it("returns participant not found error when participant doesn't exist", async () => {
+    const res = await loginAs(testHeadAdmin, request(200_000, true));
 
     assert.equal(res.status, 404);
     assert.deepStrictEqual(res.body, getAppError(new ParticipantNotFoundError(200_000)));

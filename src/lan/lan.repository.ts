@@ -38,8 +38,8 @@ export const lanRepository = {
     await ctx.saveAsync();
   },
 
-  async disqualifyParticipantAsync(participant: LanParticipant) {
-    participant.disqualified = true;
+  async setParticipantDisqualificationAsync(participant: LanParticipant, disqualified: boolean) {
+    participant.disqualified = disqualified;
     await ctx.saveAsync();
   },
 

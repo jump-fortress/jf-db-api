@@ -104,9 +104,9 @@ export const lanService = {
     return await this.getEventDetailsAsync(eventId);
   },
 
-  async disqualifyParticipantAsync(participantId: number) {
+  async setParticipantDisqualificationAsync(participantId: number, disqualified: boolean) {
     const participant = await getParticipantByIdAsync(participantId);
-    await lanRepository.disqualifyParticipantAsync(participant);
+    await lanRepository.setParticipantDisqualificationAsync(participant, disqualified);
   },
 
   async cancelEventAsync(eventId: number) {
