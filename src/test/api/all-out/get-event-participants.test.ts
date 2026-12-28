@@ -35,6 +35,7 @@ describe("GET /all-out/event/:eventId/participants", () => {
     assert.containsSubset(res.body, [
       {
         id: testAllOutParticipant1.id,
+        userId: testUser1.id,
         steam64Id: testUser1.steam64Id,
         soldierDivision: {
           name: testSoldierDivision.name,
@@ -47,6 +48,7 @@ describe("GET /all-out/event/:eventId/participants", () => {
       },
       {
         id: testAllOutParticipant2.id,
+        userId: testUser2.id,
         steam64Id: testUser2.steam64Id,
         soldierDivision: {
           name: testSoldierDivision.name,
