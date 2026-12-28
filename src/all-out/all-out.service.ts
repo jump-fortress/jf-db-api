@@ -48,8 +48,8 @@ export const allOutService = {
         name,
         timeLimit,
         division: {
+          id: division.$.id,
           name: division.$.name,
-          type: division.$.type,
           color: division.$.color,
         },
       }),
@@ -61,8 +61,8 @@ export const allOutService = {
         id,
         name,
         division: {
+          id: division.$.id,
           name: division.$.name,
-          type: division.$.type,
           color: division.$.color,
         },
       }),
@@ -74,8 +74,8 @@ export const allOutService = {
         id,
         name,
         division: {
+          id: division.$.id,
           name: division.$.name,
-          type: division.$.type,
           color: division.$.color,
         },
       }),
