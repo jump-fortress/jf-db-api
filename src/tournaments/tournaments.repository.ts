@@ -120,8 +120,11 @@ export const tournamentsRepository = {
     await ctx.saveAsync();
   },
 
-  async disqualifyParticipantAsync(participant: TournamentParticipant) {
-    participant.disqualified = true;
+  async setParticipantDisqualificationAsync(
+    participant: TournamentParticipant,
+    disqualified: boolean,
+  ) {
+    participant.disqualified = disqualified;
     await ctx.saveAsync();
   },
 

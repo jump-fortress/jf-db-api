@@ -58,7 +58,8 @@ export const tournamentsService = {
       maps: event.tournamentMapCollection.$.map((m) => m.name),
       participants: participants.map((p) => ({
         id: p.id,
-        resigned: p.resigned,
+        userId: p.user.$.id,
+        disqualified: p.disqualified,
         alias: p.alias,
         ...getUserDivisionDtos(p.user.$),
         ...steamUsers.get(p.user.$.steam64Id)!,
@@ -171,9 +172,9 @@ export const tournamentsService = {
     updateBracketsCacheAsync(matchup.event.id);
   },
 
-  async disqualifyParticipantAsync(participantId: number) {
+  async setParticipantDisqualificationAsync(participantId: number, disqualified: boolean) {
     const participant = await getParticipantByIdAsync(participantId);
-    await tournamentsRepository.disqualifyParticipantAsync(participant);
+    await tournamentsRepository.setParticipantDisqualificationAsync(participant, disqualified);
   },
 
   async cancelEventAsync(eventId: number) {

@@ -42,9 +42,10 @@ describe("GET /tournaments/events/:eventId", () => {
       participants: [
         {
           id: testTournamentParticipant.id,
+          userId: testUser1.id,
           alias: testTournamentParticipant.alias,
-          resigned: false,
           steam64Id: testUser1.steam64Id,
+          disqualified: testTournamentParticipant.disqualified,
           soldierDivision: {
             name: testSoldierDivision.name,
             color: testSoldierDivision.color,

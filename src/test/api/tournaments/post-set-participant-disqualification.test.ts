@@ -10,8 +10,10 @@ import { getAppError } from "#/middlewares/error-handler.middleware";
 import { testHeadAdmin, testUser1 } from "../test-entities";
 import { loginAs, setupApiTestSuiteAsync, teardownApiTestSuiteAsync } from "../util";
 
-function request(participantId: number) {
-  return supertest(app).post(`/tournaments/participants/${participantId}/disqualify`);
+function request(participantId: number, disqualified?: boolean) {
+  return supertest(app)
+    .post(`/tournaments/participants/${participantId}/set-disqualification`)
+    .send({ disqualified });
 }
 
 const entities: BaseEntity[] = [];
@@ -25,7 +27,7 @@ describe("POST /tournaments/participants/:participantId/disqualify", () => {
     await teardownApiTestSuiteAsync(entities);
   });
 
-  it("disqualifies participant", async () => {
+  it("sets participant disqualification", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: "soldier",
       description: "description",
@@ -38,14 +40,20 @@ describe("POST /tournaments/participants/:participantId/disqualify", () => {
       disqualified: false,
     });
 
-    const res = await loginAs(testHeadAdmin, request(participant.id));
+    const res = await loginAs(testHeadAdmin, request(participant.id, true));
 
     assert.equal(res.statusCode, 204);
     assert.isTrue(participant.disqualified);
   });
 
-  it("returns participant not found error when participant doesn't exist", async () => {
+  it("returns bad request when body is incorrect", async () => {
     const res = await loginAs(testHeadAdmin, request(200_000));
+
+    assert.equal(res.statusCode, 400);
+  });
+
+  it("returns participant not found error when participant doesn't exist", async () => {
+    const res = await loginAs(testHeadAdmin, request(200_000, true));
 
     assert.equal(res.statusCode, 404);
     assert.deepStrictEqual(res.body, getAppError(new ParticipantNotFoundError(200_000)));
