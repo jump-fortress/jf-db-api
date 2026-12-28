@@ -1,7 +1,6 @@
 import z from "zod";
 
 import { CreateAllOutEventSchema } from "#/all-out/all-out.schemas";
-import { DivisionType } from "#/db-entities/Division";
 import { MonthlyEventType } from "#/db-entities/MonthlyEvent";
 import { TournamentEventType } from "#/db-entities/TournamentEvent";
 import { UserTempusIdStatus } from "#/db-entities/User";
@@ -44,12 +43,6 @@ const divisionWithId = register(
     id: z.int().positive(),
   }),
 );
-const divisionWithType = register(
-  "DivisionWithType",
-  CreateDivisionSchema.extend({
-    type: z.enum(Object.values(DivisionType)),
-  }),
-);
 const steamUser = register(
   "SteamUser",
   z.object({
@@ -78,9 +71,10 @@ register(
   "Participant",
   steamUser.extend({
     id: z.int().positive(),
+    userId: z.int().positive(),
     resigned: z.boolean(),
-    soldierDivision: division,
-    demomanDivision: division,
+    soldierDivision: divisionWithId,
+    demomanDivision: divisionWithId,
   }),
 );
 register(
@@ -135,7 +129,7 @@ const divisionMap = register(
   z.object({
     id: z.int().positive(),
     name: z.string(),
-    division: divisionWithType,
+    division: divisionWithId,
   }),
 );
 const timeLimitedDivisionMap = register(
