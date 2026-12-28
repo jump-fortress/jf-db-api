@@ -280,26 +280,19 @@ const tournamentParticipant = register(
   "TournamentParticipant",
   steamUser.extend({
     id: z.int().positive(),
-    resigned: z.boolean(),
+    userId: z.int().positive(),
+    disqualified: z.boolean(),
     alias: z.string(),
     soldierDivision: division,
     demomanDivision: division,
   }),
 );
 const tournamentPrize = register("TournamentPrize", TournamentPrizeSchema);
-const tournamentMap = register(
-  "TournamentMap",
-  z.object({
-    id: z.int().positive(),
-    name: z.string(),
-  }),
-);
 const tournamentEventPreview = register(
   "TournamentEventPreview",
   z.object({
     id: z.int().positive(),
     type: z.enum(Object.values(TournamentEventType)),
-    description: z.string(),
     start: dateTime,
     end: dateTime.optional(),
     canceled: z.boolean(),
@@ -314,7 +307,7 @@ register(
     start: dateTime,
     end: dateTime.optional(),
     canceled: z.boolean(),
-    maps: z.array(tournamentMap),
+    maps: z.array(z.string()),
     participants: z.array(tournamentParticipant),
     prizes: z.array(tournamentPrize),
   }),
