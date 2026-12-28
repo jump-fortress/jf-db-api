@@ -38,7 +38,8 @@ export type TournamentEventDetailsDto = TournamentEventPreviewDto & {
 
 export type TournamentParticipantDto = SteamUser & {
   id: number;
-  resigned: boolean;
+  userId: number;
+  disqualified: boolean;
   alias: string;
   soldierDivision: DivisionDto;
   demomanDivision: DivisionDto;

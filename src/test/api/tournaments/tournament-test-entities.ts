@@ -25,6 +25,7 @@ export async function createTournamentTestEntitiesAsync() {
   testTournamentParticipant = await ctx.tournaments.participants.upsert({
     id: 100_000,
     alias: "user 1",
+    disqualified: false,
     user: testUser1,
     event: testTournamentEvent,
   });

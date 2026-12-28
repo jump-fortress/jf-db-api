@@ -58,7 +58,8 @@ export const tournamentsService = {
       maps: event.tournamentMapCollection.$.map((m) => m.name),
       participants: participants.map((p) => ({
         id: p.id,
-        resigned: p.resigned,
+        userId: p.user.$.id,
+        disqualified: p.disqualified,
         alias: p.alias,
         ...getUserDivisionDtos(p.user.$),
         ...steamUsers.get(p.user.$.steam64Id)!,

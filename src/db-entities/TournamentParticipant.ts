@@ -5,7 +5,6 @@ import { User } from "./User";
 
 export class TournamentParticipant extends BaseEntity {
   id!: number;
-  resigned: boolean & Opt = false;
   disqualified: boolean & Opt = false;
   alias: string & Opt = "";
   user!: Ref<User>;
@@ -18,7 +17,6 @@ export const TournamentParticipantSchema = defineEntity({
   uniques: [{ name: "unq_tournament_participant", properties: ["event", "user"] }],
   properties: {
     id: p.integer().primary(),
-    resigned: p.boolean(),
     disqualified: p.boolean(),
     alias: p.string().length(30).defaultRaw(`""`),
     user: () =>
