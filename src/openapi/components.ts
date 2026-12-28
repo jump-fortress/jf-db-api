@@ -16,6 +16,7 @@ import {
   CreateDivisionMapSchema,
   CreateTimeLimitedDivisionMapSchema,
   LeaderboardQuerySchema,
+  SetDisqualificationSchema,
   TempusIdSchema,
   UserQuerySchema,
 } from "#/schemas";
@@ -92,6 +93,7 @@ const lanParticipant = register(
   "LanParticipant",
   steamUser.extend({
     id: z.int().positive(),
+    userId: z.int().positive(),
     disqualified: z.boolean(),
     alias: z.string(),
     soldierDivision: division,
@@ -156,6 +158,7 @@ register("CreateMonthlyEvent", CreateMonthlyEventSchema);
 register("MonthlyTimeSubmission", MonthlyTimeSubmissionSchema);
 register("CreateAllOutEvent", CreateAllOutEventSchema);
 register("CreateLanEvent", CreateLanEventSchema);
+register("SetDisqualification", SetDisqualificationSchema);
 register("CreateTournamentEvent", CreateTournamentEventSchema);
 register("CreateTournamentParticipant", CreateTournamentParticipantSchema);
 register("SetTournamentMatchups", SetTournamentMatchupsSchema);
@@ -251,6 +254,7 @@ const lanEventPreview = register(
     id: z.int().positive(),
     name: z.string(),
     start: dateTime,
+    end: dateTime.optional(),
     canceled: z.boolean(),
   }),
 );
@@ -260,7 +264,7 @@ register(
     id: z.int().positive(),
     name: z.string(),
     start: dateTime,
-    end: dateTime.nullable(),
+    end: dateTime.optional(),
     description: z.string(),
     trailerUrl: z.string(),
     posterUrl: z.string(),

@@ -50,6 +50,7 @@ export const lanService = {
       },
       participants: event.lanParticipantCollection.$.map((p) => ({
         id: p.id,
+        userId: p.user.$.id,
         disqualified: p.disqualified,
         alias: p.alias,
         ...getUserDivisionDtos(p.user.$),
@@ -60,10 +61,11 @@ export const lanService = {
 
   async getAllEventPreviewsAsync(): Promise<LanEventPreviewDto[]> {
     const events = await lanRepository.getAllEventsAsync();
-    return events.map(({ id, name, start, canceled }) => ({
+    return events.map(({ id, name, start, end, canceled }) => ({
       id,
       name,
       start,
+      end,
       canceled,
     }));
   },
@@ -102,9 +104,9 @@ export const lanService = {
     return await this.getEventDetailsAsync(eventId);
   },
 
-  async disqualifyParticipantAsync(participantId: number) {
+  async setParticipantDisqualificationAsync(participantId: number, disqualified: boolean) {
     const participant = await getParticipantByIdAsync(participantId);
-    await lanRepository.disqualifyParticipantAsync(participant);
+    await lanRepository.setParticipantDisqualificationAsync(participant, disqualified);
   },
 
   async cancelEventAsync(eventId: number) {

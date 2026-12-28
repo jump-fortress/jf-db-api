@@ -38,8 +38,8 @@ export const lanRepository = {
     await ctx.saveAsync();
   },
 
-  async disqualifyParticipantAsync(participant: LanParticipant) {
-    participant.disqualified = true;
+  async setParticipantDisqualificationAsync(participant: LanParticipant, disqualified: boolean) {
+    participant.disqualified = disqualified;
     await ctx.saveAsync();
   },
 
@@ -62,15 +62,19 @@ async function setMapsAsync(event: LanEvent, newEvent: CreateLanEventDto) {
 async function setMapsByTypeAsync(event: LanEvent, maps: string[], type: TLanMapType) {
   const mapsSet = new Set<string>(maps);
   const existing = await ctx.lan.maps.find({ event, type });
+  const existingNames = existing.map((m) => m.name);
   const deleted = existing.filter((e) => !mapsSet.has(e.name));
   deleted.forEach((d) => ctx.em.remove(d));
-  mapsSet.values().forEach((m) =>
-    ctx.lan.maps.create({
-      name: m,
-      type,
-      event,
-    }),
-  );
+  mapsSet
+    .values()
+    .filter((m) => !existingNames.includes(m))
+    .forEach((m) =>
+      ctx.lan.maps.create({
+        name: m,
+        type,
+        event,
+      }),
+    );
 }
 
 async function setParticipantsAsync(event: LanEvent, participants: CreateLanParticipantDto[]) {

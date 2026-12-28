@@ -4,6 +4,7 @@ import { bodySchema } from "#/middlewares/body-schema.middleware";
 import { id } from "#/middlewares/id.middleware";
 import { loggedIn } from "#/middlewares/logged-in.middleware";
 import { userCan } from "#/middlewares/user-can.middleware";
+import { SetDisqualificationSchema } from "#/schemas";
 
 import { CreateLanEventSchema } from "./lan.schemas";
 import { lanService } from "./lan.service";
@@ -55,12 +56,14 @@ lanRouter.post(
 );
 
 lanRouter.post(
-  "/participants/:participantId/disqualify",
+  "/participants/:participantId/set-disqualification",
   loggedIn,
   userCan("manage events"),
   id("participantId"),
+  bodySchema(SetDisqualificationSchema),
   async (req, res) => {
-    await lanService.disqualifyParticipantAsync(req.ids.participantId);
+    const { disqualified } = SetDisqualificationSchema.parse(req.body);
+    await lanService.setParticipantDisqualificationAsync(req.ids.participantId, disqualified);
     res.status(204).send();
   },
 );

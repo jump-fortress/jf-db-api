@@ -43,6 +43,11 @@ describe("PUT /lan/events/:eventId", () => {
     entities.push(originalEvent);
     await ctx.lan.maps.upsertMany([
       {
+        name: "existing soldier map",
+        type: LanMapType.SOLDIER,
+        event: originalEvent,
+      },
+      {
         name: "soldier map to delete",
         type: LanMapType.SOLDIER,
         event: originalEvent,
@@ -73,7 +78,7 @@ describe("PUT /lan/events/:eventId", () => {
       posterUrl: "https://poland.tf/updated-poster.jpg",
       trailerUrl: "https://www.youtube.com/watch?v=mJE42pzZzv0",
       maps: {
-        soldier: ["soldier map to create"],
+        soldier: ["soldier map to create", "existing soldier map"],
         demoman: ["demoman map to create"],
       },
       participants: [
@@ -102,7 +107,7 @@ describe("PUT /lan/events/:eventId", () => {
       trailerUrl: event.trailerUrl,
     });
     const updatedMaps = await ctx.lan.maps.find({ event: originalEvent });
-    assert.lengthOf(updatedMaps, 2);
+    assert.lengthOf(updatedMaps, 3);
     assert.containsSubset(
       updatedMaps.map((m) => m.serialize()),
       [

@@ -23,3 +23,7 @@ export const TempusIdSchema = z.object({
 export const UserQuerySchema = z.object({
   query: z.string().nonempty(),
 });
+
+export const SetDisqualificationSchema = z.object({
+  disqualified: z.boolean(),
+});

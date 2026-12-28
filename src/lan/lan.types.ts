@@ -11,6 +11,7 @@ export type CreateLanParticipantDto = z.infer<typeof CreateLanParticipantSchema>
 
 export type LanParticipantDto = SteamUser & {
   id: number;
+  userId: number;
   disqualified: boolean;
   soldierDivision: DivisionDto;
   demomanDivision: DivisionDto;
@@ -21,6 +22,7 @@ export type LanEventPreviewDto = {
   id: number;
   name: string;
   start: Date;
+  end: Date | undefined;
   canceled: boolean;
 };
 

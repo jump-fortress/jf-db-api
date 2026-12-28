@@ -45,6 +45,7 @@ describe("GET /lan/events/:eventId", () => {
       participants: [
         {
           id: testLanParticipant.id,
+          userId: testUser1.id,
           alias: testLanParticipant.alias,
           disqualified: testLanParticipant.disqualified,
           steam64Id: testUser1.steam64Id,

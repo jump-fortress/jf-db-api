@@ -26,6 +26,7 @@ describe("GET /lan/events", () => {
       {
         id: testLanEvent.id,
         start: testLanEvent.start.toISOString(),
+        end: testLanEvent.end?.toISOString(),
         name: testLanEvent.name,
         canceled: testLanEvent.canceled,
       },
