@@ -36,6 +36,7 @@ export type AppUser = SteamUser & {
 
 export type ParticipantDto = SteamUser & {
   id: number;
+  userId: number;
   resigned: boolean;
   soldierDivision: DivisionDto;
   demomanDivision: DivisionDto;

@@ -122,6 +122,7 @@ export const allOutService = {
     const users = await steamService.getUsersAsync(participants.map((p) => p.user.$.steam64Id));
     return participants.map((p) => ({
       id: p.id,
+      userId: p.user.$.id,
       resigned: p.resigned,
       ...users.get(p.user.$.steam64Id)!,
       ...getUserDivisionDtos(p),
