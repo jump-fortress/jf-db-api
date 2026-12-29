@@ -57,13 +57,15 @@ describe("DELETE /all-out/events/:eventId", () => {
       event,
     });
     await ctx.allOut.stage1Leaderboard.upsert({
-      prSeconds: 101,
+      prSecondsWhole: 101,
+      prSecondsDecimal: 11,
       prTimestamp: new Date("2030-01-01 11:11"),
       participant,
       map: stage1Map,
     });
     await ctx.allOut.stage2Leaderboard.upsert({
-      prSeconds: 102,
+      prSecondsWhole: 102,
+      prSecondsDecimal: 22,
       prTimestamp: new Date("2030-01-01 12:11"),
       lapCount: 1,
       lastLapTimestamp: new Date("2030-01-01 12:10"),
@@ -71,7 +73,8 @@ describe("DELETE /all-out/events/:eventId", () => {
       map: stage2Map,
     });
     await ctx.allOut.stage3Leaderboard.upsert({
-      prSeconds: 103,
+      prSecondsWhole: 103,
+      prSecondsDecimal: 33,
       prTimestamp: new Date("2030-01-01 13:11"),
       participant,
       map: stage3Map,

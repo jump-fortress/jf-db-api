@@ -13,16 +13,16 @@ import { AllOutEvent } from "#/db-entities/AllOutEvent";
 import { AllOutStage1Map } from "#/db-entities/AllOutStage1Map";
 import { AllOutStage2Map } from "#/db-entities/AllOutStage2Map";
 import { AllOutStage3Map } from "#/db-entities/AllOutStage3Map";
-import { MonthlyEvent } from "#/db-entities/MonthlyEvent";
-import { MonthlyMap } from "#/db-entities/MonthlyMap";
+import { GlobalMultiEvent } from "#/db-entities/GlobalMultiEvent";
+import { GlobalMultiMap } from "#/db-entities/GlobalMultiMap";
 import { CreateDivisionMapDto } from "#/types";
 
 export async function setDivisionMapsAsync<
   TCreateMap extends CreateDivisionMapDto,
-  TDbMap extends AllOutStage1Map | AllOutStage2Map | AllOutStage3Map | MonthlyMap,
+  TDbMap extends AllOutStage1Map | AllOutStage2Map | AllOutStage3Map | GlobalMultiMap,
 >(
   repository: EntityRepository<TDbMap>,
-  event: AllOutEvent | MonthlyEvent,
+  event: AllOutEvent | GlobalMultiEvent,
   maps: TCreateMap[],
   assignTransformFn: (map: TCreateMap) => EntityData<FromEntityType<Loaded<TDbMap>>>,
   createTranformFn: (map: TCreateMap) => RequiredEntityData<TDbMap>,

@@ -10,15 +10,15 @@ import { AllOutStage3LeaderboardItem } from "./db-entities/AllOutStage3Leaderboa
 import { AllOutStage3Map } from "./db-entities/AllOutStage3Map";
 import { Claim } from "./db-entities/Claim";
 import { Division } from "./db-entities/Division";
+import { GlobalMultiEvent } from "./db-entities/GlobalMultiEvent";
+import { GlobalMultiLeaderboardItem } from "./db-entities/GlobalMultiLeaderboardItem";
+import { GlobalMultiLeaderboardSubmission } from "./db-entities/GlobalMultiLeaderboardSubmission";
+import { GlobalMultiMap } from "./db-entities/GlobalMultiMap";
+import { GlobalMultiParticipant } from "./db-entities/GlobalMultiParticipant";
+import { GlobalMultiPrize } from "./db-entities/GlobalMultiPrize";
 import { LanEvent } from "./db-entities/LanEvent";
 import { LanMap } from "./db-entities/LanMap";
 import { LanParticipant } from "./db-entities/LanParticipant";
-import { MonthlyEvent } from "./db-entities/MonthlyEvent";
-import { MonthlyLeaderboardItem } from "./db-entities/MonthlyLeaderboardItem";
-import { MonthlyLeaderboardSubmission } from "./db-entities/MonthlyLeaderboardSubmission";
-import { MonthlyMap } from "./db-entities/MonthlyMap";
-import { MonthlyParticipant } from "./db-entities/MonthlyParticipant";
-import { MonthlyPrize } from "./db-entities/MonthlyPrize";
 import { Role } from "./db-entities/Role";
 import { TournamentEvent } from "./db-entities/TournamentEvent";
 import { TournamentMap } from "./db-entities/TournamentMap";
@@ -65,14 +65,14 @@ export const ctx = {
       maps: this.em.getRepository(LanMap),
     };
   },
-  get monthlies() {
+  get globalMulties() {
     return {
-      events: this.em.getRepository(MonthlyEvent),
-      participants: this.em.getRepository(MonthlyParticipant),
-      maps: this.em.getRepository(MonthlyMap),
-      leaderboard: this.em.getRepository(MonthlyLeaderboardItem),
-      leaderboardSubmissions: this.em.getRepository(MonthlyLeaderboardSubmission),
-      prizes: this.em.getRepository(MonthlyPrize),
+      events: this.em.getRepository(GlobalMultiEvent),
+      participants: this.em.getRepository(GlobalMultiParticipant),
+      maps: this.em.getRepository(GlobalMultiMap),
+      leaderboard: this.em.getRepository(GlobalMultiLeaderboardItem),
+      leaderboardSubmissions: this.em.getRepository(GlobalMultiLeaderboardSubmission),
+      prizes: this.em.getRepository(GlobalMultiPrize),
     };
   },
   get tournaments() {

@@ -139,7 +139,10 @@ export const allOutService = {
       id: i.id,
       user: users.get(i.participant.$.user.$.steam64Id)!,
       pr: {
-        seconds: i.prSeconds,
+        seconds: {
+          whole: i.prSecondsWhole,
+          decimal: i.prSecondsDecimal,
+        },
         timestamp: i.prTimestamp,
       },
     }));
@@ -156,7 +159,10 @@ export const allOutService = {
       id: i.id,
       user: users.get(i.participant.$.user.$.steam64Id)!,
       pr: {
-        seconds: i.prSeconds,
+        seconds: {
+          whole: i.prSecondsWhole,
+          decimal: i.prSecondsDecimal,
+        },
         timestamp: i.prTimestamp,
       },
       lap: {
@@ -176,7 +182,10 @@ export const allOutService = {
       id: i.id,
       user: users.get(i.participant.$.user.$.steam64Id)!,
       pr: {
-        seconds: i.prSeconds,
+        seconds: {
+          whole: i.prSecondsWhole,
+          decimal: i.prSecondsDecimal,
+        },
         timestamp: i.prTimestamp,
       },
     }));

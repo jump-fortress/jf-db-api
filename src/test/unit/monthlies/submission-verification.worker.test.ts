@@ -2,13 +2,13 @@ import { beforeEach } from "node:test";
 import { Worker } from "node:worker_threads";
 import { assert, describe, it, vi } from "vitest";
 
-import { MonthlyEventType } from "#/db-entities/MonthlyEvent";
-import { MonthlyLeaderboardSubmissionDto } from "#/monthlies/monthlies.types";
+import { GlobalMultiEventType } from "#/db-entities/GlobalMultiEvent";
+import { GlobalMultiLeaderboardSubmissionDto } from "#/global-multies/global-multies.types";
 import {
   clearCache,
   verifyLeaderboardSubmissionsAsync,
   submissionVerificationWorkerFileName,
-} from "#/monthlies/submission-verification.worker";
+} from "#/global-multies/submission-verification.worker";
 import { tempusService } from "#/tempus/tempus.service";
 import { convertToSteam64Id } from "#/util";
 /*
@@ -56,12 +56,15 @@ describe("verifies leaderboard submissions", () => {
       mapId: 1,
       leaderboardItemId: 1,
       submissionTimestamp: new Date("2026-10-23 14:43:00"),
-      seconds: 417.46,
+      seconds: {
+        whole: 417,
+        decimal: 46,
+      },
       tempusServerId: 1,
       mapName: "jump_mourn_a3",
       steam64Id: convertToSteam64Id("[U:1:839595073]")!,
       event: {
-        type: MonthlyEventType.SOLDIER,
+        type: GlobalMultiEventType.SOLDIER,
         end: new Date("2026-10-23 16:00:00"),
       },
     };
@@ -88,12 +91,15 @@ describe("verifies leaderboard submissions", () => {
       mapId: 1,
       leaderboardItemId: 1,
       submissionTimestamp: new Date("2026-10-23 14:43:00"),
-      seconds: 417.46,
+      seconds: {
+        whole: 417,
+        decimal: 46,
+      },
       tempusServerId: 1,
       mapName: "jump_mourn_a3",
       steam64Id: convertToSteam64Id("[U:1:839595073]")!,
       event: {
-        type: MonthlyEventType.SOLDIER,
+        type: GlobalMultiEventType.SOLDIER,
         end: new Date("2026-10-23 16:00:00"),
       },
     };
@@ -118,12 +124,15 @@ describe("verifies leaderboard submissions", () => {
       mapId: 1,
       leaderboardItemId: 1,
       submissionTimestamp: new Date("2026-10-23 14:43:00"),
-      seconds: 417.46,
+      seconds: {
+        whole: 417,
+        decimal: 46,
+      },
       tempusServerId: 1,
       mapName: "jump_mourn_a3",
       steam64Id: convertToSteam64Id("[U:1:839595073]")!,
       event: {
-        type: MonthlyEventType.SOLDIER,
+        type: GlobalMultiEventType.SOLDIER,
         end: new Date("2026-10-23 14:40:00"),
       },
     };
@@ -149,12 +158,15 @@ describe("verifies leaderboard submissions", () => {
       mapId: 1,
       leaderboardItemId: 1,
       submissionTimestamp: new Date("2026-10-23 14:43:00"),
-      seconds: 417.46,
+      seconds: {
+        whole: 417,
+        decimal: 46,
+      },
       tempusServerId: 1,
       mapName: "jump_mourn_a3",
       steam64Id: convertToSteam64Id("[U:1:839595073]")!,
       event: {
-        type: MonthlyEventType.SOLDIER,
+        type: GlobalMultiEventType.SOLDIER,
         end: new Date("2026-10-23 16:00:00"),
       },
     };
@@ -172,8 +184,8 @@ describe("verifies leaderboard submissions", () => {
     });
 
     worker.postMessage({ type: "submissions", submissions: [] });
-    const res = await new Promise<MonthlyLeaderboardSubmissionDto[]>((res) => {
-      worker.on("message", (result: MonthlyLeaderboardSubmissionDto[]) => {
+    const res = await new Promise<GlobalMultiLeaderboardSubmissionDto[]>((res) => {
+      worker.on("message", (result: GlobalMultiLeaderboardSubmissionDto[]) => {
         res(result);
       });
     });

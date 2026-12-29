@@ -45,7 +45,10 @@ describe("GET /all-out/leaderboard/stage-2", () => {
           steam64Id: testUser1.steam64Id,
         },
         pr: {
-          seconds: testAllOutStage2LeaderboardItem1.prSeconds,
+          seconds: {
+            whole: testAllOutStage2LeaderboardItem1.prSecondsWhole,
+            decimal: testAllOutStage2LeaderboardItem1.prSecondsDecimal,
+          },
           timestamp: testAllOutStage2LeaderboardItem1.prTimestamp.toISOString(),
         },
         lap: {
@@ -93,7 +96,8 @@ describe("GET /all-out/leaderboard/stage-2", () => {
       event,
     });
     await ctx.allOut.stage2Leaderboard.upsert({
-      prSeconds: 101,
+      prSecondsWhole: 101,
+      prSecondsDecimal: 11,
       prTimestamp: new Date("2030-01-01 11:11"),
       lapCount: 1,
       lastLapTimestamp: new Date("2030-01-01 19:11"),

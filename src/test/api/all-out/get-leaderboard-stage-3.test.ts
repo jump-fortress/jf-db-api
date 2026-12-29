@@ -45,7 +45,10 @@ describe("GET /all-out/leaderboard/stage-3", () => {
           steam64Id: testUser2.steam64Id,
         },
         pr: {
-          seconds: testAllOutStage3LeaderboardItem2.prSeconds,
+          seconds: {
+            whole: testAllOutStage3LeaderboardItem2.prSecondsWhole,
+            decimal: testAllOutStage3LeaderboardItem2.prSecondsDecimal,
+          },
           timestamp: testAllOutStage3LeaderboardItem2.prTimestamp.toISOString(),
         },
       },
@@ -101,7 +104,8 @@ describe("GET /all-out/leaderboard/stage-3", () => {
       event,
     });
     await ctx.allOut.stage3Leaderboard.upsert({
-      prSeconds: 101,
+      prSecondsWhole: 101,
+      prSecondsDecimal: 11,
       prTimestamp: new Date("2030-01-01 11:11"),
       map,
       participant,

@@ -9,9 +9,9 @@ import { ctx } from "./db-context";
 import { divisionsRouter } from "./divisions/divisions.router";
 import { envConfig } from "./env-config";
 import { eventsRouter } from "./events/events.router";
+import { globalMultiesRouter } from "./global-multies/global-multies.router";
 import { lanRouter } from "./lan/lan.router";
 import { errorHandler } from "./middlewares/error-handler.middleware";
-import { monthliesRouter } from "./monthlies/monthlies.router";
 import { openApiDocument } from "./openapi/document";
 import { rolesRouter } from "./roles/roles.router";
 import { tempusRouter } from "./tempus/tempus.router";
@@ -44,7 +44,7 @@ app.use((_, __, next) => {
   RequestContext.create(ctx.orm.em, next);
 });
 
-app.use("/monthlies", monthliesRouter);
+app.use("/global-multies", globalMultiesRouter);
 app.use("/lan", lanRouter);
 app.use("/tournaments", tournamentsRouter);
 app.use("/all-out", allOutRouter);

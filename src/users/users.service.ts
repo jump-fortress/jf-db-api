@@ -4,7 +4,7 @@ import { User, UserTempusIdStatus } from "#/db-entities/User";
 import { DivisionsNotFoundError } from "#/divisions/divisions.errors";
 import { divisionsRepository } from "#/divisions/divisions.repository";
 import { EventNotFoundError, UserNotFoundError, ValidationError } from "#/errors";
-import { monthliesRepository } from "#/monthlies/monthlies.repository";
+import { globalMultiesRepository } from "#/global-multies/global-multies.repository";
 import { RoleNotFoundError } from "#/roles/roles.errors";
 import { rolesRepository } from "#/roles/roles.repository";
 import { steamService } from "#/steam/steam.service";
@@ -157,7 +157,7 @@ async function updateUserParticipationsAsync(user: LoadedUser) {
     where: { event: { stage1Start: { $gt: now } } },
   });
 
-  const upcomingMonthlyParticipations = await user.monthlyParticipantCollection.loadItems({
+  const upcomingGlobalMultiParticipations = await user.globalMultiParticipantCollection.loadItems({
     where: { event: { start: { $gt: now } } },
   });
 
@@ -172,17 +172,17 @@ async function updateUserParticipationsAsync(user: LoadedUser) {
         );
       }
     }),
-    ...upcomingMonthlyParticipations.map(async (p) => {
+    ...upcomingGlobalMultiParticipations.map(async (p) => {
       const event = await p.event.load({ populate: ["type"] });
       if (!event) {
         throw new EventNotFoundError(p.event.id);
       }
 
       const division = user.divisionCollection.$.find((d) => d.type === event.type)!;
-      if (!(await monthliesRepository.userHasEventDivisionsAsync(p.event.id, user))) {
-        return monthliesRepository.deleteRegistrationAsync({ user, eventId: p.event.id });
+      if (!(await globalMultiesRepository.userHasEventDivisionsAsync(p.event.id, user))) {
+        return globalMultiesRepository.deleteRegistrationAsync({ user, eventId: p.event.id });
       } else {
-        return monthliesRepository.setParticipantDivisionAsync(p, division);
+        return globalMultiesRepository.setParticipantDivisionAsync(p, division);
       }
     }),
   ]);

@@ -3,12 +3,12 @@ import { afterAll, assert, beforeAll, describe, it, vi } from "vitest";
 
 import { ctx } from "#/db-context";
 import { DivisionType } from "#/db-entities/Division";
-import { MonthlyEventType } from "#/db-entities/MonthlyEvent";
+import { GlobalMultiEventType } from "#/db-entities/GlobalMultiEvent";
 import { UserTempusIdStatus } from "#/db-entities/User";
 import { userRole } from "#/default-entities";
 import { envConfig } from "#/env-config";
-import { MonthlyLeaderboardVerificationWorkerResult } from "#/monthlies/monthlies.types";
-import { submissionVerificationWorkerFileName } from "#/monthlies/submission-verification.worker";
+import { GlobalMultiLeaderboardVerificationWorkerResult } from "#/global-multies/global-multies.types";
+import { submissionVerificationWorkerFileName } from "#/global-multies/submission-verification.worker";
 import { steamService } from "#/steam/steam.service";
 import { SteamUser } from "#/steam/steam.types";
 import { tempusService } from "#/tempus/tempus.service";
@@ -18,11 +18,11 @@ import { mockWorkers, setupInMemoryDbAsync } from "#/test/util";
 const mockedWorkers = mockWorkers([submissionVerificationWorkerFileName]);
 const verificationWorkerMock = mockedWorkers[submissionVerificationWorkerFileName];
 
-let monthliesService!: Awaited<ReturnType<typeof getMonthliesServiceAsync>>;
+let globalMultiesService!: Awaited<ReturnType<typeof getMonthliesServiceAsync>>;
 
 async function getMonthliesServiceAsync() {
-  const module = await import("#/monthlies/monthlies.service.js");
-  return module.monthliesService;
+  const module = await import("#/global-multies/global-multies.service.js");
+  return module.globalMultiesService;
 }
 
 async function setupTestEntitesAsync() {
@@ -58,20 +58,20 @@ async function setupTestEntitesAsync() {
     { populate: ["divisionCollection", "role.claimCollection"] },
   );
 
-  const testEvent = await ctx.monthlies.events.upsert({
-    type: MonthlyEventType.SOLDIER,
+  const testEvent = await ctx.globalMulties.events.upsert({
+    type: GlobalMultiEventType.SOLDIER,
     description: "description",
     start: new Date(`${yesterday} 10:00`),
     end: new Date(`${tomorrow} 16:00`),
   });
 
-  const testMap = await ctx.monthlies.maps.upsert({
+  const testMap = await ctx.globalMulties.maps.upsert({
     name: "soldier map",
     division: testSoldierDivision,
     event: testEvent,
   });
 
-  const [testParticipant1, testParticipant2] = await ctx.monthlies.participants.upsertMany([
+  const [testParticipant1, testParticipant2] = await ctx.globalMulties.participants.upsertMany([
     {
       user: testUser1,
       division: testSoldierDivision,
@@ -94,10 +94,10 @@ async function setupTestEntitesAsync() {
   };
 }
 
-describe("monthlies service communication with verification worker", async () => {
+describe("globalMulties service communication with verification worker", async () => {
   beforeAll(async () => {
     await setupInMemoryDbAsync(__dirname.split("src")[0]);
-    monthliesService = await getMonthliesServiceAsync();
+    globalMultiesService = await getMonthliesServiceAsync();
   });
 
   afterAll(() => {
@@ -110,7 +110,10 @@ describe("monthlies service communication with verification worker", async () =>
       { name: "tempus server", id: 62 },
     ]);
     vi.spyOn(tempusService, "getCompletionAsync").mockResolvedValue({
-      prSeconds: 100,
+      prSeconds: {
+        whole: 100,
+        decimal: 11,
+      },
       prTimestamp: new Date(`${yesterday} 09:00`),
     });
     vi.spyOn(steamService, "getUsersAsync").mockResolvedValue(
@@ -125,10 +128,13 @@ describe("monthlies service communication with verification worker", async () =>
     });
     verificationWorkerMock.postMessage.mockImplementation(() => workerResolve(null));
 
-    monthliesService.submitTimeAsync(testUser1, {
+    globalMultiesService.submitTimeAsync(testUser1, {
       eventId: testEvent.id,
       details: {
-        timeSeconds: 300,
+        timeSeconds: {
+          whole: 300,
+          decimal: 11,
+        },
         tempusServerId: 62,
       },
     });
@@ -146,7 +152,7 @@ describe("monthlies service communication with verification worker", async () =>
     const { testEvent, testMap, testUser1, testUser2, testParticipant1, testParticipant2 } =
       await setupTestEntitesAsync();
     const [leaderboardItemToDelete, leaderboardItemToVerify] =
-      await ctx.monthlies.leaderboard.upsertMany([
+      await ctx.globalMulties.leaderboard.upsertMany([
         {
           prSeconds: 111,
           prTimestamp: new Date("2030-01-01 11:11"),
@@ -162,7 +168,7 @@ describe("monthlies service communication with verification worker", async () =>
           verified: false,
         },
       ]);
-    const [submission1, submission2] = await ctx.monthlies.leaderboardSubmissions.upsertMany([
+    const [submission1, submission2] = await ctx.globalMulties.leaderboardSubmissions.upsertMany([
       {
         submissionTimestamp: new Date("2030-01-01 11:11"),
         tempusServerId: 62,
@@ -176,14 +182,17 @@ describe("monthlies service communication with verification worker", async () =>
         event: testEvent,
       },
     ]);
-    const submissionResults: MonthlyLeaderboardVerificationWorkerResult = {
+    const submissionResults: GlobalMultiLeaderboardVerificationWorkerResult = {
       rejectedSubmissions: [
         {
           id: submission1.id,
           mapId: testMap.id,
           leaderboardItemId: leaderboardItemToDelete.id,
           submissionTimestamp: submission1.submissionTimestamp,
-          seconds: leaderboardItemToDelete.prSeconds,
+          seconds: {
+            whole: leaderboardItemToDelete.prSecondsWhole,
+            decimal: leaderboardItemToDelete.prSecondsDecimal,
+          },
           tempusServerId: submission1.tempusServerId,
           mapName: testMap.name,
           steam64Id: testUser1.steam64Id,
@@ -199,7 +208,10 @@ describe("monthlies service communication with verification worker", async () =>
           mapId: testMap.id,
           leaderboardItemId: leaderboardItemToVerify.id,
           submissionTimestamp: submission2.submissionTimestamp,
-          seconds: leaderboardItemToVerify.prSeconds,
+          seconds: {
+            whole: leaderboardItemToVerify.prSecondsWhole,
+            decimal: leaderboardItemToVerify.prSecondsDecimal,
+          },
           tempusServerId: submission2.tempusServerId,
           mapName: testMap.name,
           steam64Id: testUser2.steam64Id,
@@ -217,7 +229,7 @@ describe("monthlies service communication with verification worker", async () =>
       leaderboardResolve = res;
     });
     let itemsCount = 0;
-    await monthliesService.subscribeToLeaderboardAsync(testMap.id, (items) => {
+    await globalMultiesService.subscribeToLeaderboardAsync(testMap.id, (items) => {
       itemsCount++;
       if (itemsCount === 2) {
         leaderboardResolve(items);
@@ -227,12 +239,12 @@ describe("monthlies service communication with verification worker", async () =>
     verificationWorkerMock.listeners.forEach((l) => l(submissionResults));
     await leaderboardPromise;
 
-    const deletedLeaderboardItem = await ctx.monthlies.leaderboard.findOne({
+    const deletedLeaderboardItem = await ctx.globalMulties.leaderboard.findOne({
       id: leaderboardItemToDelete.id,
     });
     assert.notExists(deletedLeaderboardItem?.id);
     assert.isTrue(leaderboardItemToVerify.verified);
-    const submissions = await ctx.monthlies.leaderboardSubmissions.find({
+    const submissions = await ctx.globalMulties.leaderboardSubmissions.find({
       id: { $in: [submission1.id, submission2.id] },
     });
     assert.isEmpty(submissions);

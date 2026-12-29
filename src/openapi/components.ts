@@ -1,15 +1,15 @@
 import z from "zod";
 
 import { CreateAllOutEventSchema } from "#/all-out/all-out.schemas";
-import { MonthlyEventType } from "#/db-entities/MonthlyEvent";
+import { GlobalMultiEventType } from "#/db-entities/GlobalMultiEvent";
 import { TournamentEventType } from "#/db-entities/TournamentEvent";
 import { UserTempusIdStatus } from "#/db-entities/User";
 import { CreateDivisionSchema, CreateDivisionsListSchema } from "#/divisions/divisions.schemas";
-import { CreateLanEventSchema } from "#/lan/lan.schemas";
 import {
-  CreateMonthlyEventSchema,
-  MonthlyTimeSubmissionSchema,
-} from "#/monthlies/monthlies.schemas";
+  CreateGlobalMultiEventSchema,
+  GlobalMultiTimeSubmissionDetailsSchema,
+} from "#/global-multies/global-multies.schemas";
+import { CreateLanEventSchema } from "#/lan/lan.schemas";
 import { CreateRoleSchema } from "#/roles/roles.schemas";
 import {
   CreateDivisionMapSchema,
@@ -95,7 +95,7 @@ const lanParticipant = register(
   }),
 );
 register(
-  "MonthlyParticipant",
+  "GlobalMultiParticipant",
   steamUser.extend({
     id: z.int().positive(),
     resigned: z.boolean(),
@@ -109,16 +109,16 @@ const claim = register(
     name: z.string(),
   }),
 );
-const monthlyMap = register(
-  "MonthlyMap",
+const globalMultiMap = register(
+  "GlobalMultiMap",
   z.object({
     id: z.int().positive(),
     name: z.string(),
     division,
   }),
 );
-const monthlyPrize = register(
-  "MonthlyPrize",
+const globalMultiPrize = register(
+  "GlobalMultiPrize",
   z.object({
     division,
     keyAmounts: z.array(z.int().positive()),
@@ -148,8 +148,8 @@ const personalRecord = register(
 
 register("CreateDivisionMap", CreateDivisionMapSchema);
 register("CreateTimeLimitedDivisionMap", CreateTimeLimitedDivisionMapSchema);
-register("CreateMonthlyEvent", CreateMonthlyEventSchema);
-register("MonthlyTimeSubmission", MonthlyTimeSubmissionSchema);
+register("CreateGlobalMultiEvent", CreateGlobalMultiEventSchema);
+register("GlobalMultiTimeSubmissionDetails", GlobalMultiTimeSubmissionDetailsSchema);
 register("CreateAllOutEvent", CreateAllOutEventSchema);
 register("CreateLanEvent", CreateLanEventSchema);
 register("SetDisqualification", SetDisqualificationSchema);
@@ -192,11 +192,11 @@ register(
     demoman: z.array(divisionUsers),
   }),
 );
-const monthlyEventPreview = register(
-  "MonthlyEventPreview",
+const globalMultiEventPreview = register(
+  "GlobalMultiEventPreview",
   z.object({
     id: z.int().positive(),
-    type: z.enum(Object.values(MonthlyEventType)),
+    type: z.enum(Object.values(GlobalMultiEventType)),
     description: z.string(),
     start: dateTime,
     end: dateTime,
@@ -204,20 +204,20 @@ const monthlyEventPreview = register(
   }),
 );
 register(
-  "MonthlyEventDetails",
+  "GlobalMultiEventDetails",
   z.object({
     id: z.int().positive(),
-    type: z.enum(Object.values(MonthlyEventType)),
+    type: z.enum(Object.values(GlobalMultiEventType)),
     canceled: z.boolean(),
     description: z.string(),
     start: dateTime,
     end: dateTime,
-    maps: z.array(monthlyMap),
-    prizes: z.array(monthlyPrize),
+    maps: z.array(globalMultiMap),
+    prizes: z.array(globalMultiPrize),
   }),
 );
 register(
-  "MonthlyLeaderboardItem",
+  "GlobalMultiLeaderboardItem",
   z.object({
     id: z.int().positive(),
     user: steamUser,
@@ -229,7 +229,7 @@ register(
   }),
 );
 register(
-  "MonthlyTimeSubmissionResult",
+  "GlobalMultiTimeSubmissionResult",
   z.object({
     status: z.enum(["verified", "accepted", "rejected"]),
     message: z.string(),
@@ -356,7 +356,7 @@ register(
 register(
   "EventPreview",
   z.discriminatedUnion("type", [
-    z.object({ type: z.literal("monthly"), event: monthlyEventPreview }),
+    z.object({ type: z.literal("globalMulti"), event: globalMultiEventPreview }),
     z.object({ type: z.literal("lan"), event: lanEventPreview }),
     z.object({ type: z.literal("all-out"), event: allOutEventPreview }),
     z.object({ type: z.literal("tournament"), event: tournamentEventPreview }),

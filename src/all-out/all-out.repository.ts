@@ -46,7 +46,7 @@ export const allOutRepository = {
   },
 
   async getStage1LeaderboardAsync(query: LeaderboardQuery) {
-    const filter = getLeaderboardFilter(query, { prSeconds: "ASC" });
+    const filter = getLeaderboardFilter(query, { prSecondsWhole: "ASC", prSecondsDecimal: "ASC" });
     const [items] = await ctx.allOut.stage1Leaderboard.findAndCount(filter.query, filter.options);
     return items;
   },
@@ -58,7 +58,7 @@ export const allOutRepository = {
   },
 
   async getStage3LeaderboardAsync(query: LeaderboardQuery) {
-    const filter = getLeaderboardFilter(query, { prSeconds: "ASC" });
+    const filter = getLeaderboardFilter(query, { prSecondsWhole: "ASC", prSecondsDecimal: "ASC" });
     const [items] = await ctx.allOut.stage3Leaderboard.findAndCount(filter.query, filter.options);
     return items;
   },
