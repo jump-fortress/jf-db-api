@@ -142,6 +142,7 @@ export const tournamentsRepository = {
 function transformToDbTournamentEvent(event: CreateTournamentEventDto) {
   return {
     type: event.type,
+    name: event.name,
     description: event.description,
     start: event.start,
   };

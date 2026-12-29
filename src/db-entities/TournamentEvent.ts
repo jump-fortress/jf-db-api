@@ -7,6 +7,7 @@ import { TournamentPrize } from "./TournamentPrize";
 
 export class TournamentEvent extends BaseEntity {
   id!: number;
+  name!: string;
   canceled: boolean & Opt = false;
   type!: TTournamentEventType;
   description!: string;
@@ -29,6 +30,7 @@ export const TournamentEventSchema = defineEntity({
   class: TournamentEvent,
   properties: {
     id: p.integer().primary(),
+    name: p.string().length(100),
     canceled: p.boolean(),
     type: p.enum(() => TournamentEventType),
     description: p.text().length(65535),

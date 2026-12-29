@@ -450,9 +450,12 @@ CREATE TABLE tournament_event (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   canceled BOOLEAN NOT NULL DEFAULT 0,
   type ENUM('soldier', 'demoman') NOT NULL,
+  name VARCHAR(100) NOT NULL,
   description TEXT NOT NULL,
   start DATETIME NOT NULL,
-  end DATETIME DEFAULT NULL
+  end DATETIME DEFAULT NULL,
+  CONSTRAINT chk_tournament_event_name
+    CHECK (CHAR_LENGTH(name) > 0)
 );
 
 CREATE TABLE tournament_participant (

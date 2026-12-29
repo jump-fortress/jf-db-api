@@ -1,14 +1,18 @@
-import { BaseEntity, type Opt, type Ref, defineEntity, p } from "@mikro-orm/core";
+import { BaseEntity, Collection, type Opt, type Ref, defineEntity, p } from "@mikro-orm/core";
 
 import { TournamentEvent } from "./TournamentEvent";
+import { TournamentMatchup } from "./TournamentMatchup";
 import { User } from "./User";
 
 export class TournamentParticipant extends BaseEntity {
   id!: number;
+  resigned: boolean & Opt = false;
   disqualified: boolean & Opt = false;
   alias: string & Opt = "";
   user!: Ref<User>;
   event!: Ref<TournamentEvent>;
+  tournamentMatchupCollection = new Collection<TournamentMatchup>(this);
+  tournamentMatchupCollection1 = new Collection<TournamentMatchup>(this);
 }
 
 export const TournamentParticipantSchema = defineEntity({
@@ -17,6 +21,7 @@ export const TournamentParticipantSchema = defineEntity({
   uniques: [{ name: "unq_tournament_participant", properties: ["event", "user"] }],
   properties: {
     id: p.integer().primary(),
+    resigned: p.boolean(),
     disqualified: p.boolean(),
     alias: p.string().length(30).defaultRaw(`""`),
     user: () =>
@@ -33,5 +38,7 @@ export const TournamentParticipantSchema = defineEntity({
         .updateRule("restrict")
         .deleteRule("cascade")
         .index("idx_tournament_participant_1"),
+    tournamentMatchupCollection: () => p.oneToMany(TournamentMatchup).mappedBy("participant1"),
+    tournamentMatchupCollection1: () => p.oneToMany(TournamentMatchup).mappedBy("participant2"),
   },
 });

@@ -32,6 +32,7 @@ describe("POST /tournaments/events/:eventId/set-brackets", () => {
   it("sets event matchups", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: TournamentEventType.SOLDIER,
+      name: "tournament event",
       description: "description",
       start: new Date("2030-01-01 10:00"),
       end: new Date("2030-01-01 16:00"),
@@ -121,6 +122,7 @@ describe("POST /tournaments/events/:eventId/set-brackets", () => {
   it("sets event matchups with alternating format", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: TournamentEventType.SOLDIER,
+      name: "tournament event",
       description: "description",
       start: new Date("2030-01-01 10:00"),
       end: new Date("2030-01-01 16:00"),
@@ -178,6 +180,7 @@ describe("POST /tournaments/events/:eventId/set-brackets", () => {
   it("returns validation error when not all participants are included in matchups", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: TournamentEventType.SOLDIER,
+      name: "tournament event",
       description: "description",
       start: new Date("2030-01-01 10:00"),
       end: new Date("2030-01-01 16:00"),
@@ -226,6 +229,7 @@ describe("POST /tournaments/events/:eventId/set-brackets", () => {
   it("returns validation error when there are duplicate participants in matchups", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: TournamentEventType.SOLDIER,
+      name: "tournament event",
       description: "description",
       start: new Date("2030-01-01 10:00"),
       end: new Date("2030-01-01 16:00"),

@@ -16,6 +16,7 @@ export async function createTournamentTestEntitiesAsync() {
   testTournamentEvent = await ctx.tournaments.events.upsert({
     id: 100_000,
     type: TournamentEventType.SOLDIER,
+    name: "tournament event",
     description: "tournament event description",
     start: new Date("2030-01-01 10:00"),
     end: new Date("2030-01-01 16:00"),
