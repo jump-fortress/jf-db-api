@@ -101,27 +101,27 @@ describe("POST /users/set-divisions", () => {
     });
     allOutParticipant.divisionCollection.set([testSoldierDivision, testDemomanDivision]);
     await ctx.saveAsync();
-    const monthlyEvent = await ctx.monthlies.events.upsert({
+    const globalMultiEvent = await ctx.globalMulties.events.upsert({
       type: "soldier",
       description: "description",
       start: new Date(`${tomorrow} 10:00`),
       end: new Date(`${tomorrow} 16:00`),
     });
-    entities.push(monthlyEvent);
-    await ctx.monthlies.maps.upsertMany([
+    entities.push(globalMultiEvent);
+    await ctx.globalMulties.maps.upsertMany([
       {
         name: "solider map",
-        event: monthlyEvent,
+        event: globalMultiEvent,
         division: testSoldierDivision,
       },
       {
         name: "other solider map",
-        event: monthlyEvent,
+        event: globalMultiEvent,
         division: otherSoldierDivision,
       },
     ]);
-    const monthlyParticipant = await ctx.monthlies.participants.upsert({
-      event: monthlyEvent,
+    const globalMultiParticipant = await ctx.globalMulties.participants.upsert({
+      event: globalMultiEvent,
       division: testSoldierDivision,
       user,
     });
@@ -137,7 +137,7 @@ describe("POST /users/set-divisions", () => {
     assert(res.ok);
     await user.divisionCollection.load({ refresh: true });
     await allOutParticipant.divisionCollection.load({ refresh: true });
-    await monthlyParticipant.division.load({ refresh: true });
+    await globalMultiParticipant.division.load({ refresh: true });
     assert.deepStrictEqual(
       user.divisionCollection.map((d) => d.id),
       [otherSoldierDivision.id, otherDemomanDivision.id],
@@ -146,7 +146,7 @@ describe("POST /users/set-divisions", () => {
       allOutParticipant.divisionCollection.map((d) => d.id),
       [otherSoldierDivision.id, otherDemomanDivision.id],
     );
-    assert.equal(monthlyParticipant.division.id, otherSoldierDivision.id);
+    assert.equal(globalMultiParticipant.division.id, otherSoldierDivision.id);
   });
 
   it("doesn't set past participation divisions", async () => {
@@ -186,22 +186,22 @@ describe("POST /users/set-divisions", () => {
     });
     allOutParticipant.divisionCollection.set([testSoldierDivision, testDemomanDivision]);
     await ctx.saveAsync();
-    const monthlyEvent = await ctx.monthlies.events.upsert({
+    const globalMultiEvent = await ctx.globalMulties.events.upsert({
       type: "soldier",
       description: "description",
       start: new Date(`${yesterday} 10:00`),
       end: new Date(`${yesterday} 16:00`),
     });
-    entities.push(monthlyEvent);
-    await ctx.monthlies.maps.upsertMany([
+    entities.push(globalMultiEvent);
+    await ctx.globalMulties.maps.upsertMany([
       {
         name: "soldier map",
-        event: monthlyEvent,
+        event: globalMultiEvent,
         division: testSoldierDivision,
       },
     ]);
-    const monthlyParticipant = await ctx.monthlies.participants.upsert({
-      event: monthlyEvent,
+    const globalMultiParticipant = await ctx.globalMulties.participants.upsert({
+      event: globalMultiEvent,
       division: testSoldierDivision,
       user,
     });
@@ -217,7 +217,7 @@ describe("POST /users/set-divisions", () => {
     assert(res.ok);
     await user.divisionCollection.load({ refresh: true });
     await allOutParticipant.divisionCollection.load({ refresh: true });
-    await monthlyParticipant.division.load({ refresh: true });
+    await globalMultiParticipant.division.load({ refresh: true });
     assert.deepStrictEqual(
       user.divisionCollection.map((d) => d.id),
       [otherSoldierDivision.id, otherDemomanDivision.id],
@@ -226,7 +226,7 @@ describe("POST /users/set-divisions", () => {
       allOutParticipant.divisionCollection.map((d) => d.id),
       [testSoldierDivision.id, testDemomanDivision.id],
     );
-    assert.equal(monthlyParticipant.division.id, testSoldierDivision.id);
+    assert.equal(globalMultiParticipant.division.id, testSoldierDivision.id);
   });
 
   it("returns validation error when divisions are not correct type", async () => {

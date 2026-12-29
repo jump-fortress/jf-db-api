@@ -17,8 +17,13 @@ export async function getCompletionAsync(query: TempusCompletionQuery) {
     return null;
   }
 
+  const [whole, decimal] = result.duration.toString().split(".");
+
   return {
-    prSeconds: result.duration,
+    prSeconds: {
+      whole: parseInt(whole),
+      decimal: parseInt(decimal.slice(0, 2)),
+    },
     prTimestamp: new Date(result.date * 1000),
   };
 }

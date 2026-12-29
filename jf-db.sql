@@ -259,7 +259,8 @@ ALTER TABLE all_out_stage_3_map ADD INDEX idx_all_out_stage_3_map (event_id);
 CREATE TABLE all_out_stage_1_leaderboard (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   pr_timestamp DATETIME NOT NULL,
-  pr_seconds FLOAT(2) UNSIGNED NOT NULL,
+  pr_seconds_whole INT UNSIGNED NOT NULL,
+  pr_seconds_decimal TINYINT UNSIGNED NOT NULL,
   participant_id INT UNSIGNED NOT NULL,
   map_id INT UNSIGNED NOT NULL,
   CONSTRAINT fk_all_out_stage_1_leaderboard_participant_id
@@ -271,7 +272,9 @@ CREATE TABLE all_out_stage_1_leaderboard (
     REFERENCES all_out_stage_1_map(id)
     ON DELETE CASCADE,
   CONSTRAINT unq_all_out_stage_1_leaderboard
-    UNIQUE (map_id, participant_id)
+    UNIQUE (map_id, participant_id),
+  CONSTRAINT chk_all_out_stage_1_leaderboard_pr_seconds_decimal
+    CHECK (pr_seconds_decimal <= 99)
 );
 
 ALTER TABLE all_out_stage_1_leaderboard ADD INDEX idx_all_out_stage_1_leaderboard (map_id);
@@ -279,7 +282,8 @@ ALTER TABLE all_out_stage_1_leaderboard ADD INDEX idx_all_out_stage_1_leaderboar
 CREATE TABLE all_out_stage_2_leaderboard (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   pr_timestamp DATETIME NOT NULL,
-  pr_seconds FLOAT(2) UNSIGNED NOT NULL,
+  pr_seconds_whole INT UNSIGNED NOT NULL,
+  pr_seconds_decimal TINYINT UNSIGNED NOT NULL,
   lap_count INT UNSIGNED NOT NULL,
   last_lap_timestamp DATETIME NOT NULL,
   participant_id INT UNSIGNED NOT NULL,
@@ -293,7 +297,9 @@ CREATE TABLE all_out_stage_2_leaderboard (
     REFERENCES all_out_stage_2_map(id)
     ON DELETE CASCADE,
   CONSTRAINT unq_all_out_stage_2_leaderboard
-    UNIQUE (map_id, participant_id)
+    UNIQUE (map_id, participant_id),
+  CONSTRAINT chk_all_out_stage_2_leaderboard_pr_seconds_decimal
+    CHECK (pr_seconds_decimal <= 99)
 );
 
 ALTER TABLE all_out_stage_2_leaderboard ADD INDEX idx_all_out_stage_2_leaderboard (map_id);
@@ -301,7 +307,8 @@ ALTER TABLE all_out_stage_2_leaderboard ADD INDEX idx_all_out_stage_2_leaderboar
 CREATE TABLE all_out_stage_3_leaderboard (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   pr_timestamp DATETIME NOT NULL,
-  pr_seconds FLOAT(2) UNSIGNED NOT NULL,
+  pr_seconds_whole INT UNSIGNED NOT NULL,
+  pr_seconds_decimal TINYINT UNSIGNED NOT NULL,
   participant_id INT UNSIGNED NOT NULL,
   map_id INT UNSIGNED NOT NULL,
   CONSTRAINT fk_all_out_stage_3_leaderboard_participant_id
@@ -313,13 +320,16 @@ CREATE TABLE all_out_stage_3_leaderboard (
     REFERENCES all_out_stage_3_map(id)
     ON DELETE CASCADE,
   CONSTRAINT unq_all_out_stage_3_leaderboard
-    UNIQUE (map_id, participant_id)
+    UNIQUE (map_id, participant_id),
+  CONSTRAINT chk_all_out_stage_3_leaderboard_pr_seconds_decimal
+    CHECK (pr_seconds_decimal <= 99)
 );
 
 ALTER TABLE all_out_stage_3_leaderboard ADD INDEX idx_all_out_stage_3_leaderboard (map_id);
 
-CREATE TABLE monthly_event (
+CREATE TABLE global_multi_event (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
   type ENUM("soldier", "demoman") NOT NULL,
   canceled BOOLEAN NOT NULL DEFAULT 0,
   description TEXT NOT NULL,
@@ -327,111 +337,114 @@ CREATE TABLE monthly_event (
   end DATETIME NOT NULL
 );
 
-CREATE TABLE monthly_participant (
+CREATE TABLE global_multi_participant (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NOT NULL,
   event_id INT UNSIGNED NOT NULL,
   division_id INT UNSIGNED NOT NULL,
   resigned BOOLEAN NOT NULL DEFAULT 0,
-  CONSTRAINT fk_monthly_participant_user_id
+  CONSTRAINT fk_global_multi_participant_user_id
     FOREIGN KEY (user_id)
     REFERENCES user(id),
-  CONSTRAINT fk_monthly_participant_event_id
+  CONSTRAINT fk_global_multi_participant_event_id
     FOREIGN KEY (event_id)
-    REFERENCES monthly_event(id)
+    REFERENCES global_multi_event(id)
     ON DELETE CASCADE,
-  CONSTRAINT fk_monthly_participant_division_id
+  CONSTRAINT fk_global_multi_participant_division_id
     FOREIGN key (division_id)
     REFERENCES division(id),
-  CONSTRAINT unq_monthly_participant
+  CONSTRAINT unq_global_multi_participant
     UNIQUE (event_id, user_id)
 );
 
-ALTER TABLE monthly_participant ADD INDEX idx_monthly_participant_1 (event_id);
-ALTER TABLE monthly_participant ADD INDEX idx_monthly_participant_2 (user_id);
-ALTER TABLE monthly_participant ADD INDEX idx_monthly_participant_3 (event_id, user_id);
+ALTER TABLE global_multi_participant ADD INDEX idx_global_multi_participant_1 (event_id);
+ALTER TABLE global_multi_participant ADD INDEX idx_global_multi_participant_2 (user_id);
+ALTER TABLE global_multi_participant ADD INDEX idx_global_multi_participant_3 (event_id, user_id);
 
-CREATE TABLE monthly_map (
+CREATE TABLE global_multi_map (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
   division_id INT UNSIGNED NOT NULL,
   event_id INT UNSIGNED NOT NULL,
-  CONSTRAINT fk_monthly_map_divison_id
+  CONSTRAINT fk_global_multi_map_divison_id
     FOREIGN KEY (division_id)
     REFERENCES division(id),
-  CONSTRAINT fk_monthly_map_event_id
+  CONSTRAINT fk_global_multi_map_event_id
     FOREIGN KEY (event_id)
-    REFERENCES monthly_event(id)
+    REFERENCES global_multi_event(id)
     ON DELETE CASCADE,
-  CONSTRAINT chk_monthly_map_name
+  CONSTRAINT chk_global_multi_map_name
     CHECK (CHAR_LENGTH(name) > 0),
-  CONSTRAINT unq_monthly_map
+  CONSTRAINT unq_global_multi_map
     UNIQUE (event_id, name)
 );
 
-ALTER TABLE monthly_map ADD INDEX idx_monthly_map (event_id);
+ALTER TABLE global_multi_map ADD INDEX idx_global_multi_map (event_id);
 
-CREATE TABLE monthly_leaderboard (
+CREATE TABLE global_multi_leaderboard (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   pr_timestamp DATETIME NOT NULL,
-  pr_seconds FLOAT(2) UNSIGNED NOT NULL,
+  pr_seconds_whole INT UNSIGNED NOT NULL,
+  pr_seconds_decimal TINYINT UNSIGNED NOT NULL,
   verified BOOLEAN NOT NULL,
   participant_id INT UNSIGNED NOT NULL,
   map_id INT UNSIGNED NOT NULL,
-  CONSTRAINT fk_monthly_leaderboard_participant_id
+  CONSTRAINT fk_global_multi_leaderboard_participant_id
     FOREIGN KEY (participant_id)
-    REFERENCES monthly_participant(id)
+    REFERENCES global_multi_participant(id)
     ON DELETE CASCADE,
-  CONSTRAINT fk_monthly_leaderboard_map_id
+  CONSTRAINT fk_global_multi_leaderboard_map_id
     FOREIGN KEY (map_id)
-    REFERENCES monthly_map(id)
+    REFERENCES global_multi_map(id)
     ON DELETE CASCADE,
-  CONSTRAINT unq_monthly_leaderboard
-    UNIQUE (map_id, participant_id)
+  CONSTRAINT unq_global_multi_leaderboard
+    UNIQUE (map_id, participant_id),
+  CONSTRAINT chk_global_multi_leaderboard_pr_seconds_decimal
+    CHECK (pr_seconds_decimal <= 99)
 );
 
-ALTER TABLE monthly_leaderboard ADD INDEX idx_monthly_leaderboard (map_id);
+ALTER TABLE global_multi_leaderboard ADD INDEX idx_global_multi_leaderboard (map_id);
 
-CREATE TABLE monthly_leaderboard_submission (
+CREATE TABLE global_multi_leaderboard_submission (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   submission_timestamp DATETIME NOT NULL,
   tempus_server_id INT UNSIGNED NOT NULL,
   leaderboard_item_id INT UNSIGNED NOT NULL,
   event_id INT UNSIGNED NOT NULL,
-  CONSTRAINT fk_monthly_leaderboard_submissions_leaderboard_item_id
+  CONSTRAINT fk_global_multi_leaderboard_submissions_leaderboard_item_id
     FOREIGN KEY (leaderboard_item_id)
-    REFERENCES monthly_leaderboard(id)
+    REFERENCES global_multi_leaderboard(id)
     ON DELETE CASCADE,
-  CONSTRAINT fk_monthly_leaderboard_submissions_event_id
+  CONSTRAINT fk_global_multi_leaderboard_submissions_event_id
     FOREIGN KEY (event_id)
-    REFERENCES monthly_event(id)
+    REFERENCES global_multi_event(id)
     ON DELETE CASCADE,
-  CONSTRAINT unq_monthly_leaderboard_submissions
+  CONSTRAINT unq_global_multi_leaderboard_submissions
     UNIQUE (event_id, leaderboard_item_id)
 );
 
-CREATE TABLE monthly_prize (
+CREATE TABLE global_multi_prize (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   key_amount INT UNSIGNED NOT NULL,
   placement INT UNSIGNED NOT NULL,
   division_id INT UNSIGNED NOT NULL,
   event_id INT UNSIGNED NOT NULL,
-  CONSTRAINT fk_monthly_prize_divison_id
+  CONSTRAINT fk_global_multi_prize_divison_id
     FOREIGN KEY (division_id)
     REFERENCES division(id),
-  CONSTRAINT fk_monthly_prize_event_id
+  CONSTRAINT fk_global_multi_prize_event_id
     FOREIGN KEY (event_id)
-    REFERENCES monthly_event(id)
+    REFERENCES global_multi_event(id)
     ON DELETE CASCADE,
-  CONSTRAINT unq_monthly_prize
+  CONSTRAINT unq_global_multi_prize
     UNIQUE (event_id, division_id, placement),
-  CONSTRAINT chk_monthly_prize_keys
+  CONSTRAINT chk_global_multi_prize_keys
     CHECK (key_amount > 0),
-  CONSTRAINT chk_monthly_prize_placement
+  CONSTRAINT chk_global_multi_prize_placement
     CHECK (placement > 0)
 );
 
-ALTER TABLE monthly_prize ADD INDEX idx_monthly_prize (event_id);
+ALTER TABLE global_multi_prize ADD INDEX idx_global_multi_prize (event_id);
 
 CREATE TABLE tournament_event (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

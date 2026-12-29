@@ -4,8 +4,8 @@ import { afterAll, assert, beforeAll, describe, it } from "vitest";
 import { app } from "#/app";
 
 import { testAllOutEvent } from "../all-out/all-out-test-entities";
+import { testGlobalMultiEvent } from "../global-multies/global-multi-test-entities";
 import { testLanEvent } from "../lan/lan-test-entities";
-import { testMonthlyEvent } from "../monthlies/monthly-test-entities";
 import { testTournamentEvent } from "../tournaments/tournament-test-entities";
 import { setupApiTestSuiteAsync, teardownApiTestSuiteAsync } from "../util";
 
@@ -28,14 +28,15 @@ describe("GET /events", () => {
     assert(res.ok);
     assert.containsSubset(res.body, [
       {
-        type: "monthly",
+        type: "global-multi",
         event: {
-          id: testMonthlyEvent.id,
-          type: testMonthlyEvent.type,
-          description: testMonthlyEvent.description,
-          start: testMonthlyEvent.start.toISOString(),
-          end: testMonthlyEvent.end.toISOString(),
-          canceled: testMonthlyEvent.canceled,
+          id: testGlobalMultiEvent.id,
+          name: testGlobalMultiEvent.name,
+          type: testGlobalMultiEvent.type,
+          description: testGlobalMultiEvent.description,
+          start: testGlobalMultiEvent.start.toISOString(),
+          end: testGlobalMultiEvent.end.toISOString(),
+          canceled: testGlobalMultiEvent.canceled,
         },
       },
       {

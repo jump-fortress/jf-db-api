@@ -27,3 +27,8 @@ export const UserQuerySchema = z.object({
 export const SetDisqualificationSchema = z.object({
   disqualified: z.boolean(),
 });
+
+export const PrSecondsSchema = z.object({
+  whole: z.int().nonnegative(),
+  decimal: z.int().nonnegative().max(99),
+});

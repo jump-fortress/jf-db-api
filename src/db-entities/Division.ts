@@ -5,9 +5,9 @@ import { AllOutStage1Map } from "./AllOutStage1Map";
 import { AllOutStage2Map } from "./AllOutStage2Map";
 import { AllOutStage3Map } from "./AllOutStage3Map";
 import { BountyPrize } from "./BountyPrize";
-import { MonthlyMap } from "./MonthlyMap";
-import { MonthlyParticipant } from "./MonthlyParticipant";
-import { MonthlyPrize } from "./MonthlyPrize";
+import { GlobalMultiMap } from "./GlobalMultiMap";
+import { GlobalMultiParticipant } from "./GlobalMultiParticipant";
+import { GlobalMultiPrize } from "./GlobalMultiPrize";
 import { User } from "./User";
 
 export class Division extends BaseEntity {
@@ -20,9 +20,9 @@ export class Division extends BaseEntity {
   allOutStage2MapCollection = new Collection<AllOutStage2Map>(this);
   allOutStage3MapCollection = new Collection<AllOutStage3Map>(this);
   bountyPrizeCollection = new Collection<BountyPrize>(this);
-  monthlyMapCollection = new Collection<MonthlyMap>(this);
-  monthlyParticipantCollection = new Collection<MonthlyParticipant>(this);
-  monthlyPrizeCollection = new Collection<MonthlyPrize>(this);
+  globalMultiMapCollection = new Collection<GlobalMultiMap>(this);
+  globalMultiParticipantCollection = new Collection<GlobalMultiParticipant>(this);
+  globalMultiPrizeCollection = new Collection<GlobalMultiPrize>(this);
   userCollection = new Collection<User>(this);
 }
 
@@ -36,13 +36,13 @@ export type TDivisionType = (typeof DivisionType)[keyof typeof DivisionType];
 export const DivisionSchema = defineEntity({
   class: Division,
   checks: [
-    { name: "chk_division_color", expression: "char_length(`color`) = 6" },
+    { name: "chk_division_color", expression: "char_length(`color`) = 7" },
     { name: "chk_division_name", expression: "char_length(`name`) > 0" },
   ],
   properties: {
     id: p.integer().primary(),
     name: p.string().length(30).unique("unq_division"),
-    color: p.string().length(6),
+    color: p.string().length(7),
     type: p.enum(() => DivisionType),
     allOutParticipantCollection: () =>
       p.manyToMany(AllOutParticipant).mappedBy("divisionCollection"),
@@ -50,9 +50,10 @@ export const DivisionSchema = defineEntity({
     allOutStage2MapCollection: () => p.oneToMany(AllOutStage2Map).mappedBy("division"),
     allOutStage3MapCollection: () => p.oneToMany(AllOutStage3Map).mappedBy("division"),
     bountyPrizeCollection: () => p.oneToMany(BountyPrize).mappedBy("division"),
-    monthlyMapCollection: () => p.oneToMany(MonthlyMap).mappedBy("division"),
-    monthlyParticipantCollection: () => p.oneToMany(MonthlyParticipant).mappedBy("division"),
-    monthlyPrizeCollection: () => p.oneToMany(MonthlyPrize).mappedBy("division"),
+    globalMultiMapCollection: () => p.oneToMany(GlobalMultiMap).mappedBy("division"),
+    globalMultiParticipantCollection: () =>
+      p.oneToMany(GlobalMultiParticipant).mappedBy("division"),
+    globalMultiPrizeCollection: () => p.oneToMany(GlobalMultiPrize).mappedBy("division"),
     userCollection: () => p.manyToMany(User).mappedBy("divisionCollection"),
   },
 });

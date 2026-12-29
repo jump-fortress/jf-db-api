@@ -6,7 +6,8 @@ import { AllOutStage2Map } from "./AllOutStage2Map";
 export class AllOutStage2LeaderboardItem extends BaseEntity {
   id!: number;
   prTimestamp!: Date;
-  prSeconds!: number;
+  prSecondsWhole!: number;
+  prSecondsDecimal!: number;
   lapCount!: number;
   lastLapTimestamp!: Date;
   participant!: Ref<AllOutParticipant>;
@@ -22,10 +23,17 @@ export const AllOutStage2LeaderboardItemSchema = defineEntity({
       properties: ["map", "participant"],
     },
   ],
+  checks: [
+    {
+      name: "chk_all_out_stage_2_leaderboard_pr_seconds_decimal",
+      expression: "`pr_seconds_decimal` <= 99",
+    },
+  ],
   properties: {
     id: p.integer().primary(),
     prTimestamp: p.datetime(),
-    prSeconds: p.float().columnType("float unsigned").unsigned(),
+    prSecondsWhole: p.integer().unsigned(),
+    prSecondsDecimal: p.tinyint().unsigned(),
     lapCount: p.integer().unsigned(),
     lastLapTimestamp: p.datetime(),
     participant: () =>

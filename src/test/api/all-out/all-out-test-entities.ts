@@ -115,14 +115,16 @@ export async function createAllOutTestEntitiesAsync() {
     await ctx.allOut.stage1Leaderboard.upsertMany([
       {
         id: 100_001,
-        prSeconds: 101,
+        prSecondsWhole: 101,
+        prSecondsDecimal: 11,
         prTimestamp: new Date("2030-01-01 11:11"),
         participant: testAllOutParticipant1,
         map: testAllOutStage1SoldierMap,
       },
       {
         id: 100_002,
-        prSeconds: 102,
+        prSecondsWhole: 102,
+        prSecondsDecimal: 22,
         prTimestamp: new Date("2030-01-01 11:12"),
         participant: testAllOutParticipant2,
         map: testAllOutStage1SoldierMap,
@@ -133,7 +135,8 @@ export async function createAllOutTestEntitiesAsync() {
     await ctx.allOut.stage2Leaderboard.upsertMany([
       {
         id: 100_001,
-        prSeconds: 101,
+        prSecondsWhole: 101,
+        prSecondsDecimal: 11,
         prTimestamp: new Date("2030-01-01 11:11"),
         participant: testAllOutParticipant1,
         lapCount: 1,
@@ -142,7 +145,8 @@ export async function createAllOutTestEntitiesAsync() {
       },
       {
         id: 100_002,
-        prSeconds: 102,
+        prSecondsWhole: 102,
+        prSecondsDecimal: 22,
         prTimestamp: new Date("2030-01-01 11:12"),
         participant: testAllOutParticipant2,
         lapCount: 2,
@@ -155,14 +159,16 @@ export async function createAllOutTestEntitiesAsync() {
     await ctx.allOut.stage3Leaderboard.upsertMany([
       {
         id: 100_001,
-        prSeconds: 101,
+        prSecondsWhole: 101,
+        prSecondsDecimal: 11,
         prTimestamp: new Date("2030-01-01 11:11"),
         participant: testAllOutParticipant1,
         map: testAllOutStage3SoldierMap,
       },
       {
         id: 100_002,
-        prSeconds: 102,
+        prSecondsWhole: 102,
+        prSecondsDecimal: 22,
         prTimestamp: new Date("2030-01-01 11:12"),
         participant: testAllOutParticipant2,
         map: testAllOutStage3SoldierMap,

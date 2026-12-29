@@ -12,7 +12,10 @@ export type TempusCompletionQuery = {
 };
 
 export type TempusCompletionResult = {
-  prSeconds: number;
+  prSeconds: {
+    whole: number;
+    decimal: number;
+  };
   prTimestamp: Date;
 };
 
