@@ -34,6 +34,7 @@ describe("GET /tournaments/events/:eventId/brackets", async () => {
   it("sends SSE of brackets", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: TournamentEventType.SOLDIER,
+      name: "tournament event",
       description: "description",
       start: new Date("2030-01-01 10:00"),
       end: new Date("2030-01-01 16:00"),
@@ -165,6 +166,7 @@ describe("GET /tournaments/events/:eventId/brackets", async () => {
   it("sends SSE of brackets when brackets are reset", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: TournamentEventType.SOLDIER,
+      name: "tournament event",
       description: "description",
       start: new Date("2030-01-01 10:00"),
       end: new Date("2030-01-01 16:00"),
@@ -217,6 +219,7 @@ describe("GET /tournaments/events/:eventId/brackets", async () => {
   it("sends SSE of brackets when winner is selected", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: TournamentEventType.SOLDIER,
+      name: "tournament event",
       description: "description",
       start: new Date("2030-01-01 10:00"),
       end: new Date("2030-01-01 16:00"),

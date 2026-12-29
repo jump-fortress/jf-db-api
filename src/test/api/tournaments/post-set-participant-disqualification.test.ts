@@ -30,6 +30,7 @@ describe("POST /tournaments/participants/:participantId/disqualify", () => {
   it("sets participant disqualification", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: "soldier",
+      name: "tournament event",
       description: "description",
       start: new Date("2030-01-01 10:00"),
     });

@@ -10,6 +10,7 @@ export const CreateTournamentParticipantSchema = z.object({
 
 export const CreateTournamentEventSchema = z.object({
   type: z.enum(Object.values(TournamentEventType)),
+  name: z.string().nonempty().max(100),
   description: z.string().nonempty(),
   start: z.coerce.date(),
   maps: z.array(z.string().nonempty().max(100)),

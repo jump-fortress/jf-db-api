@@ -24,6 +24,7 @@ export type TournamentPrizeDto = z.infer<typeof TournamentPrizeSchema>;
 export type TournamentEventPreviewDto = {
   id: number;
   type: TTournamentEventType;
+  name: string;
   start: Date;
   end: Date | undefined;
   canceled: boolean;

@@ -36,6 +36,7 @@ describe("POST /tournaments/events", () => {
   it("creates event with maps, participants and prizes", async () => {
     const event = {
       type: "soldier",
+      name: "tournament event",
       description: "description",
       start: new Date(`${tomorrow} 10:00`),
       maps: ["map to create"],
@@ -64,6 +65,7 @@ describe("POST /tournaments/events", () => {
     entities.push(createdEvent!);
     assert.containsSubset(createdEvent!.serialize(), {
       type: event.type,
+      name: event.name,
       description: event.description,
       start: event.start,
       canceled: false,
@@ -106,6 +108,7 @@ describe("POST /tournaments/events", () => {
   it("returns validation error when start time is in the past", async () => {
     const event = {
       type: "soldier",
+      name: "tournament event",
       description: "description",
       start: new Date(`${yesterday} 10:00`),
       maps: [],
@@ -125,6 +128,7 @@ describe("POST /tournaments/events", () => {
   it("returns validation error when there are duplicate maps", async () => {
     const event = {
       type: "soldier",
+      name: "tournament event",
       description: "description",
       start: new Date(`${tomorrow} 10:00`),
       maps: ["duplicate map", "duplicate map"],
@@ -144,6 +148,7 @@ describe("POST /tournaments/events", () => {
   it("returns validation error when there are duplicate participants", async () => {
     const event = {
       type: "soldier",
+      name: "tournament event",
       description: "description",
       start: new Date(`${tomorrow} 10:00`),
       maps: [],
@@ -163,6 +168,7 @@ describe("POST /tournaments/events", () => {
   it("returns validation error when participants have duplicate aliases", async () => {
     const event = {
       type: "soldier",
+      name: "tournament event",
       description: "description",
       start: new Date(`${tomorrow} 10:00`),
       maps: [],
@@ -185,6 +191,7 @@ describe("POST /tournaments/events", () => {
   it("returns validation error when participant count is not a power of 2", async () => {
     const event = {
       type: "soldier",
+      name: "tournament event",
       description: "description",
       start: new Date(`${tomorrow} 10:00`),
       maps: [],
@@ -214,6 +221,7 @@ describe("POST /tournaments/events", () => {
   it("returns users not found error when participant user doesn't exist", async () => {
     const event = {
       type: "soldier",
+      name: "tournament event",
       description: "description",
       start: new Date(`${tomorrow} 10:00`),
       maps: [],

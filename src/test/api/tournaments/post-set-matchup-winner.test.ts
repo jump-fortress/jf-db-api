@@ -34,6 +34,7 @@ describe("POST /tournaments/set-matchup-winner", () => {
   it("in winner brackets it selects winner, sets both winner and loser next matchup participants", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: TournamentEventType.SOLDIER,
+      name: "tournament event",
       description: "description",
       start: new Date("2030-01-01 10:00"),
       end: new Date("2030-01-01 16:00"),
@@ -109,6 +110,7 @@ describe("POST /tournaments/set-matchup-winner", () => {
   it("in winner brackets it switches participants in next matchups in both winner and loser brackets", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: TournamentEventType.SOLDIER,
+      name: "tournament event",
       description: "description",
       start: new Date("2030-01-01 10:00"),
       end: new Date("2030-01-01 16:00"),
@@ -200,6 +202,7 @@ describe("POST /tournaments/set-matchup-winner", () => {
   it("in loser brackets it selects winner and sets winner next matchup participant", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: TournamentEventType.SOLDIER,
+      name: "tournament event",
       description: "description",
       start: new Date("2030-01-01 10:00"),
       end: new Date("2030-01-01 16:00"),
@@ -277,6 +280,7 @@ describe("POST /tournaments/set-matchup-winner", () => {
   it("in loser brackets it switches participants in next matchups", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: TournamentEventType.SOLDIER,
+      name: "tournament event",
       description: "description",
       start: new Date("2030-01-01 10:00"),
       end: new Date("2030-01-01 16:00"),
@@ -380,6 +384,7 @@ describe("POST /tournaments/set-matchup-winner", () => {
   it("returns matchup participant not found error when matchup's selected participant is not set", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: TournamentEventType.SOLDIER,
+      name: "tournament event",
       description: "description",
       start: new Date("2030-01-01 10:00"),
       end: new Date("2030-01-01 16:00"),

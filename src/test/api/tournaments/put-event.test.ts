@@ -37,6 +37,7 @@ describe("PUT /tournaments/events/:eventId", () => {
   it("updates event, its maps, participants and prizes", async () => {
     const originalEvent = await ctx.tournaments.events.upsert({
       type: "soldier",
+      name: "Original tournament",
       description: "description",
       start: new Date("2030-01-01 10:00"),
     });
@@ -66,6 +67,7 @@ describe("PUT /tournaments/events/:eventId", () => {
 
     const event = {
       type: "demoman",
+      name: "Updated tournament",
       description: "updated description",
       start: new Date(`${tomorrow} 10:00`),
       maps: ["map to create"],
@@ -95,6 +97,7 @@ describe("PUT /tournaments/events/:eventId", () => {
     entities.push(updatedEvent!);
     assert.containsSubset(updatedEvent!.serialize(), {
       type: event.type,
+      name: event.name,
       description: event.description,
       start: event.start,
     });
@@ -134,12 +137,14 @@ describe("PUT /tournaments/events/:eventId", () => {
   it("returns validation error when start time is in the past", async () => {
     const originalEvent = await ctx.tournaments.events.upsert({
       type: "soldier",
+      name: "Original tournament",
       description: "description",
       start: new Date("2030-01-01 10:00"),
     });
     entities.push(originalEvent);
     const event = {
       type: "soldier",
+      name: "tournament event",
       description: "description",
       start: new Date(`${yesterday} 10:00`),
       maps: [],
@@ -159,12 +164,14 @@ describe("PUT /tournaments/events/:eventId", () => {
   it("returns validation error when there are duplicate maps", async () => {
     const originalEvent = await ctx.tournaments.events.upsert({
       type: "soldier",
+      name: "Original tournament",
       description: "description",
       start: new Date("2030-01-01 10:00"),
     });
     entities.push(originalEvent);
     const event = {
       type: "soldier",
+      name: "tournament event",
       description: "description",
       start: new Date(`${tomorrow} 10:00`),
       maps: ["duplicate map", "duplicate map"],
@@ -184,12 +191,14 @@ describe("PUT /tournaments/events/:eventId", () => {
   it("returns validation error when there are duplicate participants", async () => {
     const originalEvent = await ctx.tournaments.events.upsert({
       type: "soldier",
+      name: "Original tournament",
       description: "description",
       start: new Date("2030-01-01 10:00"),
     });
     entities.push(originalEvent);
     const event = {
       type: "soldier",
+      name: "tournament event",
       description: "description",
       start: new Date(`${tomorrow} 10:00`),
       maps: [],
@@ -209,12 +218,14 @@ describe("PUT /tournaments/events/:eventId", () => {
   it("returns validation error when participants have duplicate aliases", async () => {
     const originalEvent = await ctx.tournaments.events.upsert({
       type: "soldier",
+      name: "Original tournament",
       description: "description",
       start: new Date("2030-01-01 10:00"),
     });
     entities.push(originalEvent);
     const event = {
       type: "soldier",
+      name: "tournament event",
       description: "description",
       start: new Date(`${tomorrow} 10:00`),
       maps: [],
@@ -237,11 +248,13 @@ describe("PUT /tournaments/events/:eventId", () => {
   it("returns validation error when participant count is not a power of 2", async () => {
     const originalEvent = await ctx.tournaments.events.upsert({
       type: "soldier",
+      name: "Original tournament",
       description: "description",
       start: new Date("2030-01-01 10:00"),
     });
     const event = {
       type: "soldier",
+      name: "tournament event",
       description: "description",
       start: new Date(`${tomorrow} 10:00`),
       maps: [],
@@ -265,6 +278,7 @@ describe("PUT /tournaments/events/:eventId", () => {
   it("returns event not found error when event doesn't exist", async () => {
     const event = {
       type: "soldier",
+      name: "tournament event",
       description: "description",
       start: new Date(`${tomorrow} 10:00`),
       maps: [],

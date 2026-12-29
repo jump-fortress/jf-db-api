@@ -29,6 +29,7 @@ describe("POST /tournaments/events/:eventId/cancel", () => {
   it("cancels event", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: "soldier",
+      name: "tournament event",
       description: "event to cancel",
       start: new Date("2030-01-01 10:00"),
     });
@@ -43,6 +44,7 @@ describe("POST /tournaments/events/:eventId/cancel", () => {
   it("returns event ended error when trying to cancel an event that has ended", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: "soldier",
+      name: "tournament event",
       description: "event to cancel",
       start: new Date(`${yesterday} 10:00`),
       end: new Date(`${yesterday} 16:00`),

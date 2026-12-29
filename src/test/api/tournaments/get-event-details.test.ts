@@ -35,6 +35,7 @@ describe("GET /tournaments/events/:eventId", () => {
     assert.containsSubset(res.body, {
       id: testTournamentEvent.id,
       type: testTournamentEvent.type,
+      name: testTournamentEvent.name,
       description: testTournamentEvent.description,
       start: testTournamentEvent.start.toISOString(),
       canceled: testTournamentEvent.canceled,

@@ -29,6 +29,7 @@ describe("DELETE /tournaments/events/:eventId", () => {
   it("deletes event, its maps, participants and prizes", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: "soldier",
+      name: "tournament event",
       description: "event to delete",
       start: new Date("2030-01-01 10:00"),
     });
@@ -57,6 +58,7 @@ describe("DELETE /tournaments/events/:eventId", () => {
   it("returns event started in past error when trying to delete an event that started in the past", async () => {
     const event = await ctx.tournaments.events.upsert({
       type: "soldier",
+      name: "tournament event",
       description: "past event",
       start: new Date(`${yesterday} 10:00`),
     });
