@@ -99,11 +99,10 @@ export const globalMultiesService = {
 
   async getAllEventPreviewsAsync(): Promise<GlobalMultiEventPreviewDto[]> {
     const events = await globalMultiesRepository.getAllEventsAsync();
-    return events.map(({ id, type, name, description, start, end, canceled }) => ({
+    return events.map(({ id, type, name, start, end, canceled }) => ({
       id,
       type,
       name,
-      description,
       start,
       end,
       canceled,

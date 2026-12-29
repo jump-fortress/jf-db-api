@@ -15,6 +15,7 @@ import {
   CreateDivisionMapSchema,
   CreateTimeLimitedDivisionMapSchema,
   LeaderboardQuerySchema,
+  PrSecondsSchema,
   SetDisqualificationSchema,
   TempusIdSchema,
   UserQuerySchema,
@@ -99,7 +100,7 @@ register(
   steamUser.extend({
     id: z.int().positive(),
     resigned: z.boolean(),
-    division,
+    division: divisionWithId,
   }),
 );
 const claim = register(
@@ -114,13 +115,13 @@ const globalMultiMap = register(
   z.object({
     id: z.int().positive(),
     name: z.string(),
-    division,
+    division: divisionWithId,
   }),
 );
 const globalMultiPrize = register(
   "GlobalMultiPrize",
   z.object({
-    division,
+    division: divisionWithId,
     keyAmounts: z.array(z.int().positive()),
   }),
 );
@@ -141,7 +142,7 @@ const timeLimitedDivisionMap = register(
 const personalRecord = register(
   "PersonalRecord",
   z.object({
-    seconds: z.number(),
+    seconds: PrSecondsSchema,
     timestamp: dateTime,
   }),
 );
@@ -197,7 +198,7 @@ const globalMultiEventPreview = register(
   z.object({
     id: z.int().positive(),
     type: z.enum(Object.values(GlobalMultiEventType)),
-    description: z.string(),
+    name: z.string(),
     start: dateTime,
     end: dateTime,
     canceled: z.boolean(),
@@ -208,6 +209,7 @@ register(
   z.object({
     id: z.int().positive(),
     type: z.enum(Object.values(GlobalMultiEventType)),
+    name: z.string(),
     canceled: z.boolean(),
     description: z.string(),
     start: dateTime,
@@ -223,7 +225,7 @@ register(
     user: steamUser,
     pr: z.object({
       verified: z.boolean(),
-      seconds: z.number(),
+      seconds: PrSecondsSchema,
       timestamp: dateTime,
     }),
   }),
@@ -287,6 +289,7 @@ const tournamentEventPreview = register(
   z.object({
     id: z.int().positive(),
     type: z.enum(Object.values(TournamentEventType)),
+    name: z.string().nonempty().max(100),
     start: dateTime,
     end: dateTime.optional(),
     canceled: z.boolean(),
@@ -297,6 +300,7 @@ register(
   z.object({
     id: z.int().positive(),
     type: z.enum(Object.values(TournamentEventType)),
+    name: z.string().nonempty().max(100),
     description: z.string(),
     start: dateTime,
     end: dateTime.optional(),
@@ -356,7 +360,7 @@ register(
 register(
   "EventPreview",
   z.discriminatedUnion("type", [
-    z.object({ type: z.literal("globalMulti"), event: globalMultiEventPreview }),
+    z.object({ type: z.literal("global-multi"), event: globalMultiEventPreview }),
     z.object({ type: z.literal("lan"), event: lanEventPreview }),
     z.object({ type: z.literal("all-out"), event: allOutEventPreview }),
     z.object({ type: z.literal("tournament"), event: tournamentEventPreview }),

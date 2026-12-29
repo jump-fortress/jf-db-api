@@ -18,6 +18,8 @@ export type CreateGlobalMultiEventDto = z.infer<typeof CreateGlobalMultiEventSch
 
 export type GlobalMultiEventPreviewDto = {
   id: number;
+  type: TGlobalMultiEventType;
+  name: string;
   canceled: boolean;
   start: Date;
   end: Date;
