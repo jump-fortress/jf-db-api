@@ -77,7 +77,7 @@ const routes: Route[] = [
     operationId: "finishSteamLogin",
     summary: "Finish Steam OpenID and return a JWT",
     description:
-      "Steam redirects the browser here. Pass the query string through unchanged. Parameters other than the ones listed are forwarded to Steam. A cancelled or invalid login responds with 500.",
+      "Steam redirects the browser here. Pass the query string through unchanged. Parameters other than the ones listed are forwarded to Steam. A cancelled or invalid login responds with 400.",
     queryParams: [
       openIdParam("openid.mode", "Steam OpenID mode. A completed login uses id_res."),
       openIdParam(
@@ -91,7 +91,7 @@ const routes: Route[] = [
       description: "JWT and the signed-in user.",
       schema: "AuthResponse",
     },
-    errors: [404, 502],
+    errors: [400, 404, 502],
   },
   {
     method: "get",
@@ -294,6 +294,7 @@ const routes: Route[] = [
       description: "Available Tempus servers.",
       arrayOf: "TempusServer",
     },
+    errors: [502],
   },
   {
     method: "get",
@@ -558,7 +559,7 @@ const routes: Route[] = [
     claim: "manage events",
     success: { status: 204, description: "Event canceled." },
     input: true,
-    errors: [404],
+    errors: [403, 404],
   },
   {
     method: "delete",
@@ -799,7 +800,7 @@ export const openApiDocument = {
       "Authentication is a bearer JWT returned by GET /auth/callback. Protected operations name the required claim. A missing or invalid token is the string Unauthorized. A missing claim is the string Forbidden.",
       "JSON bodies and query objects are validated with Zod. Unknown JSON fields are ignored. Dates in request bodies are parsed with Date.parse. Dates in JSON responses are ISO-8601 strings.",
       "Structural validation failures and some auth failures are plain strings, and Express sends those strings as text/html. Domain failures are JSON objects with errorCode set to the error class name, plus either errorMessage or errorMessages.",
-      "Three operations stream server-sent events. Their HTTP status is 200 once the stream starts. Later failures arrive as Error events.",
+      "Four operations stream server-sent events. Their HTTP status is 200 once the stream starts. Later failures arrive as Error events.",
     ].join("\n\n"),
   },
   servers: [{ url: "/" }],
@@ -1045,7 +1046,7 @@ function errorDescription(status: number, route: Route) {
   }
 
   if (status === 502) {
-    return "Steam failed while loading profiles for this response.";
+    return "An upstream service failed while loading data for this response.";
   }
 
   return "An unexpected error occurred.";
