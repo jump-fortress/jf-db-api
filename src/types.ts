@@ -12,6 +12,7 @@ import {
   CreateTimeLimitedDivisionMapSchema,
   LeaderboardQuerySchema,
   PrSecondsSchema,
+  SetDisqualificationsSchema,
 } from "./schemas";
 import { SteamUser } from "./steam/steam.types";
 import { TournamentEventPreviewDto } from "./tournaments/tournaments.types";
@@ -134,3 +135,5 @@ export type EventPreviewDto = {
     | AllOutEventPreviewDto
     | TournamentEventPreviewDto;
 };
+
+export type SetDisqualificationsDto = z.infer<typeof SetDisqualificationsSchema>;

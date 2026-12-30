@@ -89,6 +89,13 @@ export class ParticipantNotFoundError extends NotFoundByIdError {
   }
 }
 
+export class ParticipantsNotFoundError extends NotFoundByIdsError {
+  constructor(participantIds: number[]) {
+    super("Participant", participantIds);
+    this.name = "ParticipantsNotFoundError";
+  }
+}
+
 export class RegistrationNotFoundError extends NotFoundError {
   constructor(registration: Registration) {
     super();
@@ -186,5 +193,11 @@ export class SteamAuthFailedError extends AppError {
     super(400);
     this.message = message;
     this.name = "SteamAuthFailedError";
+  }
+}
+
+export class DuplicateError extends ValidationError {
+  constructor(entity: string, duplicateIds: number[]) {
+    super(duplicateIds.map((dId) => `${entity} with id '${dId}' is duplicate`));
   }
 }

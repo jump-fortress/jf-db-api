@@ -16,7 +16,7 @@ import {
   CreateTimeLimitedDivisionMapSchema,
   LeaderboardQuerySchema,
   PrSecondsSchema,
-  SetDisqualificationSchema,
+  SetDisqualificationsSchema,
   TempusIdSchema,
   UserQuerySchema,
 } from "#/schemas";
@@ -153,7 +153,7 @@ register("CreateGlobalMultiEvent", CreateGlobalMultiEventSchema);
 register("GlobalMultiTimeSubmissionDetails", GlobalMultiTimeSubmissionDetailsSchema);
 register("CreateAllOutEvent", CreateAllOutEventSchema);
 register("CreateLanEvent", CreateLanEventSchema);
-register("SetDisqualification", SetDisqualificationSchema);
+register("SetDisqualifications", SetDisqualificationsSchema);
 register("CreateTournamentEvent", CreateTournamentEventSchema);
 register("CreateTournamentParticipant", CreateTournamentParticipantSchema);
 register("SetTournamentMatchups", SetTournamentMatchupsSchema);

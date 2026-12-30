@@ -49,8 +49,8 @@ export const tournamentsRepository = {
     });
   },
 
-  async getParticipantByIdAsync(participantId: number) {
-    return await ctx.tournaments.participants.findOne({ id: participantId });
+  async getParticipantsByIdsAsync(participantIds: number[]) {
+    return await ctx.tournaments.participants.find({ id: { $in: participantIds } });
   },
 
   async getEventMatchupsAsync(eventId: number) {
@@ -120,11 +120,12 @@ export const tournamentsRepository = {
     await ctx.saveAsync();
   },
 
-  async setParticipantDisqualificationAsync(
-    participant: TournamentParticipant,
-    disqualified: boolean,
+  async setParticipantDisqualificationsAsync(
+    disqualifiedParticipants: TournamentParticipant[],
+    requalifiedParticipants: TournamentParticipant[],
   ) {
-    participant.disqualified = disqualified;
+    disqualifiedParticipants.forEach((p) => (p.disqualified = true));
+    requalifiedParticipants.forEach((p) => (p.disqualified = false));
     await ctx.saveAsync();
   },
 

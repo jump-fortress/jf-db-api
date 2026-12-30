@@ -19,8 +19,8 @@ export const lanRepository = {
     );
   },
 
-  async getParticipantByIdAsync(participantId: number) {
-    return ctx.lan.participants.findOne({ id: participantId });
+  async getParticipantsByIdsAsync(participantIds: number[]) {
+    return ctx.lan.participants.find({ id: { $in: participantIds } });
   },
 
   async createEventAsync(event: CreateLanEventDto) {
@@ -38,8 +38,12 @@ export const lanRepository = {
     await ctx.saveAsync();
   },
 
-  async setParticipantDisqualificationAsync(participant: LanParticipant, disqualified: boolean) {
-    participant.disqualified = disqualified;
+  async setParticipantDisqualificationsAsync(
+    disqualifiedParticipants: LanParticipant[],
+    requalifiedParticipants: LanParticipant[],
+  ) {
+    disqualifiedParticipants.forEach((p) => (p.disqualified = true));
+    requalifiedParticipants.forEach((p) => (p.disqualified = false));
     await ctx.saveAsync();
   },
 

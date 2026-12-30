@@ -3,18 +3,20 @@ import { Loaded } from "@mikro-orm/core";
 import { TournamentEvent } from "#/db-entities/TournamentEvent";
 import { TournamentParticipant } from "#/db-entities/TournamentParticipant";
 import {
+  DuplicateError,
   EventEndedError,
   EventNotFoundError,
   EventStartedInPastError,
   MatchupNotFoundError,
   MatchupParticpantNotFound,
-  ParticipantNotFoundError,
+  ParticipantsNotFoundError,
   ValidationError,
 } from "#/errors";
 import { steamService } from "#/steam/steam.service";
+import { SetDisqualificationsDto } from "#/types";
 import { UsersNotFoundError } from "#/users/users.errors";
 import { usersRepository } from "#/users/users.repository";
-import { getUserDivisionDtos } from "#/util";
+import { getDuplicates, getUserDivisionDtos } from "#/util";
 
 import { tournamentsRepository } from "./tournaments.repository";
 import {
@@ -174,9 +176,23 @@ export const tournamentsService = {
     updateBracketsCacheAsync(matchup.event.id);
   },
 
-  async setParticipantDisqualificationAsync(participantId: number, disqualified: boolean) {
-    const participant = await getParticipantByIdAsync(participantId);
-    await tournamentsRepository.setParticipantDisqualificationAsync(participant, disqualified);
+  async setParticipantDisqualificationsAsync({
+    disqualifiedParticipantIds,
+    requalifiedParticipantIds,
+  }: SetDisqualificationsDto) {
+    const participantIds = [...disqualifiedParticipantIds, ...requalifiedParticipantIds];
+
+    const duplicates = getDuplicates(participantIds, (id) => id);
+    if (duplicates.length > 0) {
+      throw new DuplicateError("Participant", duplicates);
+    }
+
+    const participants = await getParticipantsByIdsAsync(participantIds);
+    const participantsMap = new Map(participants.map((p) => [p.id, p]));
+    await tournamentsRepository.setParticipantDisqualificationsAsync(
+      disqualifiedParticipantIds.map((p) => participantsMap.get(p)!),
+      requalifiedParticipantIds.map((p) => participantsMap.get(p)!),
+    );
   },
 
   async cancelEventAsync(eventId: number) {
@@ -201,13 +217,15 @@ async function getEventByIdAsync(eventId: number) {
   return event;
 }
 
-async function getParticipantByIdAsync(participantId: number) {
-  const participant = await tournamentsRepository.getParticipantByIdAsync(participantId);
-  if (!participant) {
-    throw new ParticipantNotFoundError(participantId);
+async function getParticipantsByIdsAsync(ids: number[]) {
+  const participants = await tournamentsRepository.getParticipantsByIdsAsync(ids);
+  const foundParticipantIds = new Set(participants.map((p) => p.id));
+  const missingParticipantIds = ids.filter((id) => !foundParticipantIds.has(id));
+  if (missingParticipantIds.length > 0) {
+    throw new ParticipantsNotFoundError(missingParticipantIds);
   }
 
-  return participant;
+  return participants;
 }
 
 async function getMatchupByIdAsync(matchupId: number) {

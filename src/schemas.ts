@@ -24,8 +24,9 @@ export const UserQuerySchema = z.object({
   query: z.string().nonempty(),
 });
 
-export const SetDisqualificationSchema = z.object({
-  disqualified: z.boolean(),
+export const SetDisqualificationsSchema = z.object({
+  disqualifiedParticipantIds: z.array(z.int().positive()),
+  requalifiedParticipantIds: z.array(z.int().positive()),
 });
 
 export const PrSecondsSchema = z.object({
