@@ -195,10 +195,10 @@ export const tournamentsService = {
     );
   },
 
-  async cancelEventAsync(eventId: number) {
+  async setEventCanceledAsync(eventId: number, canceled: boolean) {
     const event = await getEventByIdAsync(eventId);
     checkEventNotEnded(event);
-    await tournamentsRepository.cancelEventAsync(event);
+    await tournamentsRepository.setEventCanceledAsync(event, canceled);
   },
 
   async deleteEventAsync(eventId: number) {

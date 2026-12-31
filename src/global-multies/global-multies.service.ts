@@ -291,10 +291,10 @@ export const globalMultiesService = {
     await globalMultiesRepository.deleteEventAsync(event);
   },
 
-  async cancelEventAsync(eventId: number) {
+  async setEventCanceledAsync(eventId: number, canceled: boolean) {
     const event = await getEventByIdAsync(eventId);
     checkEventNotEnded(event);
-    await globalMultiesRepository.cancelEventAsync(event);
+    await globalMultiesRepository.setEventCanceledAsync(event, canceled);
   },
 
   async deleteLeaderboardItemAsync(itemId: number) {

@@ -4,7 +4,7 @@ import { bodySchema } from "#/middlewares/body-schema.middleware";
 import { id } from "#/middlewares/id.middleware";
 import { loggedIn } from "#/middlewares/logged-in.middleware";
 import { userCan } from "#/middlewares/user-can.middleware";
-import { SetDisqualificationsSchema } from "#/schemas";
+import { SetCanceledSchema, SetDisqualificationsSchema } from "#/schemas";
 
 import { CreateLanEventSchema } from "./lan.schemas";
 import { lanService } from "./lan.service";
@@ -45,12 +45,16 @@ lanRouter.put(
 );
 
 lanRouter.post(
-  "/events/:eventId/cancel",
+  "/events/:eventId/set-canceled",
   loggedIn,
   userCan("manage events"),
+  bodySchema(SetCanceledSchema),
   id("eventId"),
   async (req, res) => {
-    await lanService.cancelEventAsync(req.ids.eventId);
+    await lanService.setEventCanceledAsync(
+      req.ids.eventId,
+      SetCanceledSchema.parse(req.body).canceled,
+    );
     res.status(204).send();
   },
 );

@@ -134,8 +134,8 @@ export const tournamentsRepository = {
     await ctx.saveAsync();
   },
 
-  async cancelEventAsync(event: TournamentEvent) {
-    event.canceled = true;
+  async setEventCanceledAsync(event: TournamentEvent, canceled: boolean) {
+    event.canceled = canceled;
     await ctx.saveAsync();
   },
 };

@@ -2,6 +2,7 @@ import { LanEvent } from "#/db-entities/LanEvent";
 import { LanMapType } from "#/db-entities/LanMap";
 import {
   DuplicateError,
+  EventEndedError,
   EventNotFoundError,
   EventStartedInPastError,
   ParticipantsNotFoundError,
@@ -125,9 +126,10 @@ export const lanService = {
     );
   },
 
-  async cancelEventAsync(eventId: number) {
+  async setEventCanceledAsync(eventId: number, canceled: boolean) {
     const event = await getEventByIdAsync(eventId);
-    await lanRepository.cancelEventAsync(event);
+    checkEventNotEnded(event);
+    await lanRepository.setEventCanceledAsync(event, canceled);
   },
 
   async deleteEventAsync(eventId: number) {
@@ -170,6 +172,13 @@ function checkEventNotStartedInPast(event: LanEvent) {
   const now = new Date();
   if (event.start <= now) {
     throw new EventStartedInPastError(event.id, event.start);
+  }
+}
+
+function checkEventNotEnded(event: LanEvent) {
+  const now = new Date();
+  if (event.end && event.end.getTime() < now.getTime()) {
+    throw new EventEndedError(event.id, event.end);
   }
 }
 

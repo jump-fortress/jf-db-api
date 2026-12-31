@@ -234,8 +234,8 @@ export const globalMultiesRepository = {
     await ctx.saveAsync();
   },
 
-  async cancelEventAsync(event: GlobalMultiEvent) {
-    event.canceled = true;
+  async setEventCanceledAsync(event: GlobalMultiEvent, canceled: boolean) {
+    event.canceled = canceled;
     await ctx.saveAsync();
   },
 

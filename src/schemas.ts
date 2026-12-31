@@ -33,3 +33,7 @@ export const PrSecondsSchema = z.object({
   whole: z.int().nonnegative(),
   decimal: z.int().nonnegative().max(99),
 });
+
+export const SetCanceledSchema = z.object({
+  canceled: z.boolean(),
+});

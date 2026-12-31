@@ -47,8 +47,8 @@ export const lanRepository = {
     await ctx.saveAsync();
   },
 
-  async cancelEventAsync(event: LanEvent) {
-    event.canceled = true;
+  async setEventCanceledAsync(event: LanEvent, canceled: boolean) {
+    event.canceled = canceled;
     await ctx.saveAsync();
   },
 

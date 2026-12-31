@@ -5,7 +5,7 @@ import { id } from "#/middlewares/id.middleware";
 import { leaderboardQuery } from "#/middlewares/leaderboard-query.middleware";
 import { loggedIn } from "#/middlewares/logged-in.middleware";
 import { userCan } from "#/middlewares/user-can.middleware";
-import { LeaderboardQuerySchema } from "#/schemas";
+import { LeaderboardQuerySchema, SetCanceledSchema } from "#/schemas";
 
 import { CreateAllOutEventSchema } from "./all-out.schemas";
 import { allOutService } from "./all-out.service";
@@ -64,12 +64,16 @@ allOutRouter.post(
 );
 
 allOutRouter.post(
-  "/events/:eventId/cancel",
+  "/events/:eventId/set-canceled",
   loggedIn,
   userCan("manage events"),
+  bodySchema(SetCanceledSchema),
   id("eventId"),
   async (req, res) => {
-    await allOutService.cancelEventAsync(req.ids.eventId);
+    await allOutService.setEventCanceledAsync(
+      req.ids.eventId,
+      SetCanceledSchema.parse(req.body).canceled,
+    );
     res.status(204).send();
   },
 );
