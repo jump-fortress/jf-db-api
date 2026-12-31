@@ -254,10 +254,10 @@ export const allOutService = {
     await allOutRepository.deleteEventAsync(event);
   },
 
-  async cancelEventAsync(eventId: number) {
+  async setEventCanceledAsync(eventId: number, canceled: boolean) {
     const event = await getEventByIdAsync(eventId);
     checkEventNotEnded(event);
-    await allOutRepository.cancelEventAsync(event);
+    await allOutRepository.setEventCanceledAsync(event, canceled);
   },
 };
 

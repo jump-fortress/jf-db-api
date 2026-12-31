@@ -171,8 +171,8 @@ export const allOutRepository = {
     await ctx.saveAsync();
   },
 
-  async cancelEventAsync(event: AllOutEvent) {
-    event.canceled = true;
+  async setEventCanceledAsync(event: AllOutEvent, canceled: boolean) {
+    event.canceled = canceled;
     await ctx.saveAsync();
   },
 };

@@ -16,6 +16,7 @@ import {
   CreateTimeLimitedDivisionMapSchema,
   LeaderboardQuerySchema,
   PrSecondsSchema,
+  SetCanceledSchema,
   SetDisqualificationsSchema,
   TempusIdSchema,
   UserQuerySchema,
@@ -153,6 +154,7 @@ register("CreateGlobalMultiEvent", CreateGlobalMultiEventSchema);
 register("GlobalMultiTimeSubmissionDetails", GlobalMultiTimeSubmissionDetailsSchema);
 register("CreateAllOutEvent", CreateAllOutEventSchema);
 register("CreateLanEvent", CreateLanEventSchema);
+register("SetCanceled", SetCanceledSchema);
 register("SetDisqualifications", SetDisqualificationsSchema);
 register("CreateTournamentEvent", CreateTournamentEventSchema);
 register("CreateTournamentParticipant", CreateTournamentParticipantSchema);

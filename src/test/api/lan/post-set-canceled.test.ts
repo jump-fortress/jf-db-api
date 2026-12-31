@@ -10,12 +10,12 @@ import { getAppError } from "#/middlewares/error-handler.middleware";
 import { testHeadAdmin, testUser1 } from "../test-entities";
 import { loginAs, setupApiTestSuiteAsync, teardownApiTestSuiteAsync } from "../util";
 
-function request(eventId: number) {
-  return supertest(app).post(`/lan/events/${eventId}/cancel`);
+function request(eventId: number, canceled?: boolean) {
+  return supertest(app).post(`/lan/events/${eventId}/set-canceled`).send({ canceled });
 }
 
 const entities: BaseEntity[] = [];
-describe("POST /lan/events/:eventId/cancel", () => {
+describe("POST /lan/events/:eventId/set-canceled", () => {
   beforeAll(async () => {
     await setupApiTestSuiteAsync();
   });
@@ -24,25 +24,32 @@ describe("POST /lan/events/:eventId/cancel", () => {
     await teardownApiTestSuiteAsync(entities);
   });
 
-  it("cancels event", async () => {
+  it("sets event canceled state", async () => {
     const event = await ctx.lan.events.upsert({
       name: "lan event",
       start: new Date(`2030-01-01 10:00`),
       description: "description",
+      canceled: true,
     });
     entities.push(event);
 
-    const res = await loginAs(testHeadAdmin, request(event.id));
+    const res = await loginAs(testHeadAdmin, request(event.id, false));
 
     assert(res.ok);
-    assert(event.canceled);
+    assert.isFalse(event.canceled);
   });
 
   it("returns event not found error when event doesn't exist", async () => {
-    const res = await loginAs(testHeadAdmin, request(200_000));
+    const res = await loginAs(testHeadAdmin, request(200_000, true));
 
     assert.equal(res.statusCode, 404);
     assert.deepStrictEqual(res.body, getAppError(new EventNotFoundError(200_000)));
+  });
+
+  it("returns bad request when canceled is missing", async () => {
+    const res = await loginAs(testHeadAdmin, request(200_000));
+
+    assert.equal(res.statusCode, 400);
   });
 
   it("returns unauthorized when user is not logged in", async () => {

@@ -6,6 +6,7 @@ import { getAppError } from "#/middlewares/error-handler.middleware";
 import { id } from "#/middlewares/id.middleware";
 import { loggedIn } from "#/middlewares/logged-in.middleware";
 import { userCan } from "#/middlewares/user-can.middleware";
+import { SetCanceledSchema } from "#/schemas";
 import { initSse } from "#/sse";
 
 import {
@@ -79,12 +80,16 @@ globalMultiesRouter.post(
 );
 
 globalMultiesRouter.post(
-  "/events/:eventId/cancel",
+  "/events/:eventId/set-canceled",
   loggedIn,
   userCan("manage events"),
+  bodySchema(SetCanceledSchema),
   id("eventId"),
   async (req, res) => {
-    await globalMultiesService.cancelEventAsync(req.ids.eventId);
+    await globalMultiesService.setEventCanceledAsync(
+      req.ids.eventId,
+      SetCanceledSchema.parse(req.body).canceled,
+    );
     res.status(204).send();
   },
 );
