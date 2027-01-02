@@ -1,8 +1,21 @@
 import z from "zod";
 
+export const IdSchema = z.int().positive();
+
+export const MapNameSchema = z.string().max(50).nonempty();
+
+export const AliasSchema = z.string().max(30).optional();
+
+export const EventNameSchema = z.string().max(100).nonempty();
+
+export const DateSchema = z.preprocess((val) => {
+  if (val === null || val === "") return undefined;
+  return val;
+}, z.coerce.date());
+
 export const CreateDivisionMapSchema = z.object({
-  name: z.string().nonempty().max(50),
-  divisionId: z.int().positive(),
+  name: MapNameSchema,
+  divisionId: IdSchema,
 });
 
 export const CreateTimeLimitedDivisionMapSchema = z.object({
@@ -17,7 +30,7 @@ export const LeaderboardQuerySchema = z.object({
 });
 
 export const TempusIdSchema = z.object({
-  tempusId: z.int().positive(),
+  tempusId: IdSchema,
 });
 
 export const UserQuerySchema = z.object({
@@ -25,8 +38,8 @@ export const UserQuerySchema = z.object({
 });
 
 export const SetDisqualificationsSchema = z.object({
-  disqualifiedParticipantIds: z.array(z.int().positive()),
-  requalifiedParticipantIds: z.array(z.int().positive()),
+  disqualifiedParticipantIds: z.array(IdSchema),
+  requalifiedParticipantIds: z.array(IdSchema),
 });
 
 export const PrSecondsSchema = z.object({

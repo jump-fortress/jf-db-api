@@ -1,20 +1,22 @@
 import z from "zod";
 
+import { AliasSchema, DateSchema, EventNameSchema, IdSchema, MapNameSchema } from "#/schemas";
+
 export const CreateLanParticipantSchema = z.object({
-  userId: z.int().positive(),
-  alias: z.string().optional(),
+  userId: IdSchema,
+  alias: AliasSchema,
 });
 
 export const CreateLanEventSchema = z.object({
-  name: z.string().nonempty(),
-  start: z.coerce.date(),
-  end: z.coerce.date().optional(),
+  name: EventNameSchema,
+  start: DateSchema,
+  end: DateSchema.optional(),
   description: z.string().nonempty(),
-  trailerUrl: z.url().optional(),
-  posterUrl: z.url().optional(),
+  trailerUrl: z.url().max(200).optional(),
+  posterUrl: z.url().max(200).optional(),
   participants: z.array(CreateLanParticipantSchema),
   maps: z.object({
-    soldier: z.array(z.string().nonempty()),
-    demoman: z.array(z.string().nonempty()),
+    soldier: z.array(MapNameSchema),
+    demoman: z.array(MapNameSchema),
   }),
 });

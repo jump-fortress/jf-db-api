@@ -1,19 +1,19 @@
 import z from "zod";
 
 import { GlobalMultiEventType } from "#/db-entities/GlobalMultiEvent";
-import { CreateDivisionMapSchema } from "#/schemas";
+import { CreateDivisionMapSchema, DateSchema, EventNameSchema, IdSchema } from "#/schemas";
 
 export const CreateGlobalMultiPrizeSchema = z.object({
-  divisionId: z.int().positive(),
+  divisionId: IdSchema,
   keyAmounts: z.array(z.int().positive()),
 });
 
 export const CreateGlobalMultiEventSchema = z.object({
   type: z.enum(Object.values(GlobalMultiEventType)),
-  name: z.string().nonempty(),
+  name: EventNameSchema,
   description: z.string().nonempty(),
-  start: z.coerce.date(),
-  end: z.coerce.date(),
+  start: DateSchema,
+  end: DateSchema,
   maps: z.array(CreateDivisionMapSchema),
   prizes: z.array(CreateGlobalMultiPrizeSchema),
 });
@@ -25,7 +25,7 @@ export const GlobalMultiTimeSubmissionDetailsSchema = z.object({
         whole: z.int().nonnegative(),
         decimal: z.int().min(0).max(99),
       }),
-      tempusServerId: z.int().positive(),
+      tempusServerId: IdSchema,
     })
     .optional(),
 });
