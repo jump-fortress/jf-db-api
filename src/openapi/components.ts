@@ -12,9 +12,12 @@ import {
 import { CreateLanEventSchema } from "#/lan/lan.schemas";
 import { CreateRoleSchema } from "#/roles/roles.schemas";
 import {
+  AliasSchema,
   CreateDivisionMapSchema,
   CreateTimeLimitedDivisionMapSchema,
+  EventNameSchema,
   LeaderboardQuerySchema,
+  MapNameSchema,
   PrSecondsSchema,
   SetCanceledSchema,
   SetDisqualificationsSchema,
@@ -91,7 +94,7 @@ const lanParticipant = register(
     id: z.int().positive(),
     userId: z.int().positive(),
     disqualified: z.boolean(),
-    alias: z.string(),
+    alias: AliasSchema.unwrap(),
     soldierDivision: division,
     demomanDivision: division,
   }),
@@ -115,7 +118,7 @@ const globalMultiMap = register(
   "GlobalMultiMap",
   z.object({
     id: z.int().positive(),
-    name: z.string(),
+    name: MapNameSchema,
     division: divisionWithId,
   }),
 );
@@ -130,7 +133,7 @@ const divisionMap = register(
   "DivisionMap",
   z.object({
     id: z.int().positive(),
-    name: z.string(),
+    name: MapNameSchema,
     division: divisionWithId,
   }),
 );
@@ -200,7 +203,7 @@ const globalMultiEventPreview = register(
   z.object({
     id: z.int().positive(),
     type: z.enum(Object.values(GlobalMultiEventType)),
-    name: z.string(),
+    name: EventNameSchema,
     start: dateTime,
     end: dateTime,
     canceled: z.boolean(),
@@ -211,7 +214,7 @@ register(
   z.object({
     id: z.int().positive(),
     type: z.enum(Object.values(GlobalMultiEventType)),
-    name: z.string(),
+    name: EventNameSchema,
     canceled: z.boolean(),
     description: z.string(),
     start: dateTime,
@@ -250,7 +253,7 @@ const lanEventPreview = register(
   "LanEventPreview",
   z.object({
     id: z.int().positive(),
-    name: z.string(),
+    name: EventNameSchema,
     start: dateTime,
     end: dateTime.optional(),
     canceled: z.boolean(),
@@ -260,16 +263,16 @@ register(
   "LanEventDetails",
   z.object({
     id: z.int().positive(),
-    name: z.string(),
+    name: EventNameSchema,
     start: dateTime,
     end: dateTime.optional(),
     description: z.string(),
-    trailerUrl: z.string(),
-    posterUrl: z.string(),
+    trailerUrl: z.url().max(200),
+    posterUrl: z.url().max(200),
     canceled: z.boolean(),
     maps: z.object({
-      soldier: z.array(z.string()),
-      demoman: z.array(z.string()),
+      soldier: z.array(MapNameSchema),
+      demoman: z.array(MapNameSchema),
     }),
     participants: z.array(lanParticipant),
   }),
@@ -280,7 +283,7 @@ const tournamentParticipant = register(
     id: z.int().positive(),
     userId: z.int().positive(),
     disqualified: z.boolean(),
-    alias: z.string(),
+    alias: AliasSchema.unwrap(),
     soldierDivision: division,
     demomanDivision: division,
   }),
@@ -291,7 +294,7 @@ const tournamentEventPreview = register(
   z.object({
     id: z.int().positive(),
     type: z.enum(Object.values(TournamentEventType)),
-    name: z.string().nonempty().max(100),
+    name: EventNameSchema,
     start: dateTime,
     end: dateTime.optional(),
     canceled: z.boolean(),
@@ -302,19 +305,19 @@ register(
   z.object({
     id: z.int().positive(),
     type: z.enum(Object.values(TournamentEventType)),
-    name: z.string().nonempty().max(100),
+    name: EventNameSchema,
     description: z.string(),
     start: dateTime,
     end: dateTime.optional(),
     canceled: z.boolean(),
-    maps: z.array(z.string()),
+    maps: z.array(MapNameSchema),
     participants: z.array(tournamentParticipant),
     prizes: z.array(tournamentPrize),
   }),
 );
 const tournamentMatchupParticipant = steamUser.extend({
   id: z.int().positive(),
-  alias: z.string(),
+  alias: AliasSchema.unwrap(),
 });
 const tournamentMatchup = register(
   "TournamentMatchup",
@@ -418,7 +421,7 @@ register(
     id: z.int().positive(),
     level: z.int().nonnegative(),
     isDefault: z.boolean().optional(),
-    name: z.string(),
+    name: CreateRoleSchema.shape.name,
     claims: z.array(claim),
   }),
 );
