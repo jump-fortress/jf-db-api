@@ -5,7 +5,7 @@ USE jumpfortress;
 CREATE TABLE role (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   level INT UNSIGNED NOT NULL DEFAULT 9999,
-  name VARCHAR(20) NOT NULL,
+  name VARCHAR(30) NOT NULL,
   CONSTRAINT chk_role_name
     CHECK (CHAR_LENGTH(name) > 0),
   CONSTRAINT unq_role
@@ -112,7 +112,7 @@ ALTER TABLE bounty_prize ADD INDEX idx_bounty_prize (event_id);
 
 CREATE TABLE bounty_map (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(100) NOT NULL,
+  name VARCHAR(50) NOT NULL,
   prize_id INT UNSIGNED NOT NULL,
   CONSTRAINT fk_bounty_map_prize_id
     FOREIGN KEY (prize_id)
@@ -197,7 +197,7 @@ ALTER TABLE all_out_participant_division ADD INDEX idx_all_out_participant_divis
 
 CREATE TABLE all_out_stage_1_map (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(100) NOT NULL,
+  name VARCHAR(50) NOT NULL,
   time_limit INT UNSIGNED NOT NULL,
   division_id INT UNSIGNED NOT NULL,
   event_id INT UNSIGNED NOT NULL,
@@ -218,7 +218,7 @@ ALTER TABLE all_out_stage_1_map ADD INDEX idx_all_out_stage_1_map (event_id);
 
 CREATE TABLE all_out_stage_2_map (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(100) NOT NULL,
+  name VARCHAR(50) NOT NULL,
   division_id INT UNSIGNED NOT NULL,
   event_id INT UNSIGNED NOT NULL,
   CONSTRAINT fk_all_out_stage_2_map_division_id
@@ -238,7 +238,7 @@ ALTER TABLE all_out_stage_2_map ADD INDEX idx_all_out_stage_2_map (event_id);
 
 CREATE TABLE all_out_stage_3_map (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(100) NOT NULL,
+  name VARCHAR(50) NOT NULL,
   division_id INT UNSIGNED NOT NULL,
   event_id INT UNSIGNED NOT NULL,
   CONSTRAINT fk_all_out_stage_3_map_division_id
@@ -363,7 +363,7 @@ ALTER TABLE global_multi_participant ADD INDEX idx_global_multi_participant_3 (e
 
 CREATE TABLE global_multi_map (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(100) NOT NULL,
+  name VARCHAR(50) NOT NULL,
   division_id INT UNSIGNED NOT NULL,
   event_id INT UNSIGNED NOT NULL,
   CONSTRAINT fk_global_multi_map_divison_id
@@ -481,7 +481,7 @@ ALTER TABLE tournament_participant ADD INDEX idx_tournament_participant_3 (event
 
 CREATE TABLE tournament_map (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(100) NOT NULL,
+  name VARCHAR(50) NOT NULL,
   event_id INT UNSIGNED NOT NULL,
   CONSTRAINT fk_tournament_map_event_id
     FOREIGN KEY (event_id)
@@ -599,7 +599,7 @@ CREATE TABLE lan_event (
 
 CREATE TABLE lan_map (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(100) NOT NULL,
+  name VARCHAR(50) NOT NULL,
   type ENUM('soldier', 'demoman') NOT NULL,
   event_id INT UNSIGNED NOT NULL,
   CONSTRAINT fk_lan_map_event_id

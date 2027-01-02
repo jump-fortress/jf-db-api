@@ -1,7 +1,9 @@
 import z from "zod";
 
+import { IdSchema } from "#/schemas";
+
 export const CreateRoleSchema = z.object({
-  name: z.string().nonempty(),
+  name: z.string().nonempty().max(30),
   level: z.int().nonnegative(),
-  claimIds: z.array(z.int().positive()),
+  claimIds: z.array(IdSchema),
 });

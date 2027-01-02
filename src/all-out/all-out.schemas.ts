@@ -1,11 +1,11 @@
 import z from "zod";
 
-import { CreateDivisionMapSchema, CreateTimeLimitedDivisionMapSchema } from "#/schemas";
+import { CreateDivisionMapSchema, CreateTimeLimitedDivisionMapSchema, DateSchema } from "#/schemas";
 
 function CreateAllOutEventStageSchema<T extends typeof CreateDivisionMapSchema>(map: T) {
   return z.object({
-    start: z.coerce.date(),
-    end: z.coerce.date(),
+    start: DateSchema,
+    end: DateSchema,
     description: z.string().optional(),
     maps: z.array(map),
   });
